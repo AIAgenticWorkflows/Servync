@@ -1,16 +1,19 @@
-
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ServiceCard from '@/components/ServiceCard';
 import WorkerCard from '@/components/WorkerCard';
+import JobPreferences from '@/components/JobPreferences';
 import MatchesDashboard from '@/components/MatchesDashboard';
 import { Users, Briefcase, Heart } from 'lucide-react';
 
 const Index = () => {
   const [userType, setUserType] = useState<'customer' | 'worker'>('customer');
   const [currentView, setCurrentView] = useState<'browse' | 'matches'>('browse');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(['Plumbing', 'Electrical', 'Cleaning', 'Handyman']);
+  const [swipedJobs, setSwipedJobs] = useState<number[]>([]);
+  const [swipedWorkers, setSwipedWorkers] = useState<number[]>([]);
 
   const mockJobs = [
     {
@@ -96,6 +99,20 @@ const Index = () => {
     }
   ];
 
+  const filteredJobs = mockJobs.filter(job => 
+    selectedCategories.includes(job.category) && !swipedJobs.includes(job.id)
+  );
+
+  const availableWorkers = mockWorkers.filter(worker => !swipedWorkers.includes(worker.id));
+
+  const handleJobSwipe = (direction: 'left' | 'right', jobId: number) => {
+    setSwipedJobs(prev => [...prev, jobId]);
+  };
+
+  const handleWorkerSwipe = (direction: 'left' | 'right', workerId: number) => {
+    setSwipedWorkers(prev => [...prev, workerId]);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50">
       {/* Header */}
@@ -152,6 +169,14 @@ const Index = () => {
       <div className="max-w-md mx-auto px-4 pb-8">
         {currentView === 'browse' ? (
           <div className="space-y-4">
+            {/* Job Preferences for Workers */}
+            {userType === 'worker' && (
+              <JobPreferences
+                selectedCategories={selectedCategories}
+                onCategoriesChange={setSelectedCategories}
+              />
+            )}
+
             <div className="text-center py-2">
               <p className="text-gray-600">
                 {userType === 'customer' 
@@ -163,15 +188,32 @@ const Index = () => {
             
             {userType === 'customer' ? (
               <div className="space-y-4">
-                {mockWorkers.map((worker) => (
-                  <WorkerCard key={worker.id} worker={worker} />
+                {availableWorkers.map((worker) => (
+                  <WorkerCard 
+                    key={worker.id} 
+                    worker={worker} 
+                    onSwipe={handleWorkerSwipe}
+                  />
                 ))}
               </div>
             ) : (
               <div className="space-y-4">
-                {mockJobs.map((job) => (
-                  <ServiceCard key={job.id} job={job} />
-                ))}
+                {filteredJobs.length > 0 ? (
+                  filteredJobs.map((job) => (
+                    <ServiceCard 
+                      key={job.id} 
+                      job={job} 
+                      onSwipe={handleJobSwipe}
+                    />
+                  ))
+                ) : (
+                  <Card className="p-8 text-center">
+                    <p className="text-gray-600">No jobs match your preferences</p>
+                    <p className="text-sm text-gray-500 mt-2">
+                      Try adjusting your job preferences above
+                    </p>
+                  </Card>
+                )}
               </div>
             )}
           </div>

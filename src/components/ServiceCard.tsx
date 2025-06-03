@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,11 +21,15 @@ interface Job {
 
 interface ServiceCardProps {
   job: Job;
+  onSwipe?: (direction: 'left' | 'right', jobId: number) => void;
 }
 
-const ServiceCard = ({ job }: ServiceCardProps) => {
+const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startX = useRef(0);
   const { toast } = useToast();
 
   const handleSwipe = (direction: 'left' | 'right') => {
@@ -38,8 +42,56 @@ const ServiceCard = ({ job }: ServiceCardProps) => {
           description: `You've accepted the ${job.title} job in ${job.location}`,
         });
       }
+      onSwipe?.(direction, job.id);
       setIsAnimating(false);
     }, 300);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    startX.current = e.touches[0].clientX;
+    setIsDragging(true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    const currentX = e.touches[0].clientX;
+    const diff = currentX - startX.current;
+    setDragOffset(diff);
+  };
+
+  const handleTouchEnd = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    
+    if (Math.abs(dragOffset) > 100) {
+      const direction = dragOffset > 0 ? 'right' : 'left';
+      handleSwipe(direction);
+    }
+    
+    setDragOffset(0);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    startX.current = e.clientX;
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    const diff = e.clientX - startX.current;
+    setDragOffset(diff);
+  };
+
+  const handleMouseUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    
+    if (Math.abs(dragOffset) > 100) {
+      const direction = dragOffset > 0 ? 'right' : 'left';
+      handleSwipe(direction);
+    }
+    
+    setDragOffset(0);
   };
 
   const getCategoryColor = (category: string) => {
@@ -62,15 +114,53 @@ const ServiceCard = ({ job }: ServiceCardProps) => {
   };
 
   return (
-    <Card className={`overflow-hidden transition-all duration-300 hover:shadow-lg ${
-      isAnimating ? 'transform scale-95 opacity-50' : ''
-    }`}>
+    <Card 
+      className={`overflow-hidden transition-all duration-300 hover:shadow-lg cursor-grab select-none ${
+        isAnimating ? 'transform scale-95 opacity-50' : ''
+      }`}
+      style={{
+        transform: `translateX(${dragOffset}px) rotate(${dragOffset * 0.1}deg)`,
+        opacity: isDragging ? 0.8 : 1
+      }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
+      {/* Swipe indicators */}
+      {isDragging && (
+        <>
+          <div 
+            className={`absolute inset-0 flex items-center justify-start pl-8 z-10 transition-opacity ${
+              dragOffset > 50 ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="bg-green-500 text-white rounded-full p-2">
+              <Heart className="w-6 h-6" />
+            </div>
+          </div>
+          <div 
+            className={`absolute inset-0 flex items-center justify-end pr-8 z-10 transition-opacity ${
+              dragOffset < -50 ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="bg-red-500 text-white rounded-full p-2">
+              <X className="w-6 h-6" />
+            </div>
+          </div>
+        </>
+      )}
+
       {/* Job Image */}
       <div className="relative h-48">
         <img 
           src={job.images[0]} 
           alt={job.title}
           className="w-full h-full object-cover"
+          draggable={false}
         />
         <div className="absolute top-3 left-3 flex gap-2">
           <Badge className={getCategoryColor(job.category)}>
@@ -116,7 +206,10 @@ const ServiceCard = ({ job }: ServiceCardProps) => {
         <Button 
           variant="ghost" 
           size="sm" 
-          onClick={() => setIsExpanded(!isExpanded)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsExpanded(!isExpanded);
+          }}
           className="text-blue-600 p-0 h-auto mb-4"
         >
           {isExpanded ? 'Show less' : 'Show more details'}
@@ -127,14 +220,20 @@ const ServiceCard = ({ job }: ServiceCardProps) => {
           <Button 
             variant="outline"
             className="flex-1 flex items-center justify-center gap-2 border-red-200 text-red-600 hover:bg-red-50"
-            onClick={() => handleSwipe('left')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSwipe('left');
+            }}
           >
             <X className="w-4 h-4" />
             Pass
           </Button>
           <Button 
             className="flex-1 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600"
-            onClick={() => handleSwipe('right')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSwipe('right');
+            }}
           >
             <Heart className="w-4 h-4" />
             Accept Job

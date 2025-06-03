@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,11 +23,15 @@ interface Worker {
 
 interface WorkerCardProps {
   worker: Worker;
+  onSwipe?: (direction: 'left' | 'right', workerId: number) => void;
 }
 
-const WorkerCard = ({ worker }: WorkerCardProps) => {
+const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startX = useRef(0);
   const { toast } = useToast();
 
   const handleSwipe = (direction: 'left' | 'right') => {
@@ -40,8 +44,56 @@ const WorkerCard = ({ worker }: WorkerCardProps) => {
           description: `You've sent a request to ${worker.name}`,
         });
       }
+      onSwipe?.(direction, worker.id);
       setIsAnimating(false);
     }, 300);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    startX.current = e.touches[0].clientX;
+    setIsDragging(true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    const currentX = e.touches[0].clientX;
+    const diff = currentX - startX.current;
+    setDragOffset(diff);
+  };
+
+  const handleTouchEnd = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    
+    if (Math.abs(dragOffset) > 100) {
+      const direction = dragOffset > 0 ? 'right' : 'left';
+      handleSwipe(direction);
+    }
+    
+    setDragOffset(0);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    startX.current = e.clientX;
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    const diff = e.clientX - startX.current;
+    setDragOffset(diff);
+  };
+
+  const handleMouseUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    
+    if (Math.abs(dragOffset) > 100) {
+      const direction = dragOffset > 0 ? 'right' : 'left';
+      handleSwipe(direction);
+    }
+    
+    setDragOffset(0);
   };
 
   const getSkillColor = (skill: string) => {
@@ -57,9 +109,46 @@ const WorkerCard = ({ worker }: WorkerCardProps) => {
   };
 
   return (
-    <Card className={`overflow-hidden transition-all duration-300 hover:shadow-lg ${
-      isAnimating ? 'transform scale-95 opacity-50' : ''
-    }`}>
+    <Card 
+      className={`overflow-hidden transition-all duration-300 hover:shadow-lg cursor-grab select-none ${
+        isAnimating ? 'transform scale-95 opacity-50' : ''
+      }`}
+      style={{
+        transform: `translateX(${dragOffset}px) rotate(${dragOffset * 0.1}deg)`,
+        opacity: isDragging ? 0.8 : 1
+      }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
+      {/* Swipe indicators */}
+      {isDragging && (
+        <>
+          <div 
+            className={`absolute inset-0 flex items-center justify-start pl-8 z-10 transition-opacity ${
+              dragOffset > 50 ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="bg-blue-500 text-white rounded-full p-2">
+              <Heart className="w-6 h-6" />
+            </div>
+          </div>
+          <div 
+            className={`absolute inset-0 flex items-center justify-end pr-8 z-10 transition-opacity ${
+              dragOffset < -50 ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="bg-red-500 text-white rounded-full p-2">
+              <X className="w-6 h-6" />
+            </div>
+          </div>
+        </>
+      )}
+
       {/* Worker Header */}
       <div className="p-4">
         <div className="flex items-start gap-3 mb-3">
@@ -68,6 +157,7 @@ const WorkerCard = ({ worker }: WorkerCardProps) => {
               src={worker.avatar} 
               alt={worker.name}
               className="w-16 h-16 rounded-full object-cover"
+              draggable={false}
             />
             {worker.verified && (
               <CheckCircle className="absolute -bottom-1 -right-1 w-5 h-5 text-green-500 bg-white rounded-full" />
@@ -127,7 +217,10 @@ const WorkerCard = ({ worker }: WorkerCardProps) => {
         <Button 
           variant="ghost" 
           size="sm" 
-          onClick={() => setIsExpanded(!isExpanded)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsExpanded(!isExpanded);
+          }}
           className="text-blue-600 p-0 h-auto mb-4"
         >
           {isExpanded ? 'Show less' : 'Show more details'}
@@ -138,14 +231,20 @@ const WorkerCard = ({ worker }: WorkerCardProps) => {
           <Button 
             variant="outline"
             className="flex-1 flex items-center justify-center gap-2 border-red-200 text-red-600 hover:bg-red-50"
-            onClick={() => handleSwipe('left')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSwipe('left');
+            }}
           >
             <X className="w-4 h-4" />
             Skip
           </Button>
           <Button 
             className="flex-1 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600"
-            onClick={() => handleSwipe('right')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSwipe('right');
+            }}
           >
             <Heart className="w-4 h-4" />
             Request
