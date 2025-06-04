@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,6 +6,7 @@ import ServiceCard from '@/components/ServiceCard';
 import WorkerCard from '@/components/WorkerCard';
 import JobPreferences from '@/components/JobPreferences';
 import MatchesDashboard from '@/components/MatchesDashboard';
+import PostJobModal from '@/components/PostJobModal';
 import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
@@ -16,10 +16,11 @@ const Index = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [userType, setUserType] = useState<'customer' | 'worker'>('customer');
-  const [currentView, setCurrentView] = useState<'browse' | 'matches'>('browse');
+  const [currentView, setCurrentView] = useState<'browse' | 'matches' | 'my-jobs'>('browse');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['Plumbing', 'Electrical', 'Cleaning', 'Handyman']);
   const [swipedJobs, setSwipedJobs] = useState<number[]>([]);
   const [swipedWorkers, setSwipedWorkers] = useState<number[]>([]);
+  const [realJobs, setRealJobs] = useState<any[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -39,6 +40,25 @@ const Index = () => {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    // Fetch real jobs from database
+    fetchJobs();
+  }, []);
+
+  const fetchJobs = async () => {
+    const { data, error } = await supabase
+      .from('jobs')
+      .select('*')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching jobs:', error);
+    } else {
+      setRealJobs(data || []);
+    }
+  };
 
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
@@ -68,46 +88,19 @@ const Index = () => {
     setCurrentView('matches');
   };
 
-  // Mock data - same as before
-  const mockJobs = [
-    {
-      id: 1,
-      title: "Fix leaking tap",
-      location: "Quatre Bornes",
-      price: "Rs 800",
-      duration: "2 hours",
-      category: "Plumbing",
-      description: "Kitchen tap is dripping constantly, needs urgent repair",
-      images: ["https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=400"],
-      urgency: "Urgent",
-      dateTime: "Today, 2:00 PM"
-    },
-    {
-      id: 2,
-      title: "Electrical wiring installation",
-      location: "Curepipe",
-      price: "Rs 2,500",
-      duration: "4 hours",
-      category: "Electrical",
-      description: "Need to install additional power outlets in living room",
-      images: ["https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400"],
-      urgency: "This week",
-      dateTime: "Tomorrow, 9:00 AM"
-    },
-    {
-      id: 3,
-      title: "Deep house cleaning",
-      location: "Phoenix",
-      price: "Rs 1,200",
-      duration: "3 hours",
-      category: "Cleaning",
-      description: "Pre-event deep cleaning for a family gathering",
-      images: ["https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400"],
-      urgency: "This weekend",
-      dateTime: "Saturday, 8:00 AM"
+  const handleMyJobsClick = () => {
+    if (!user) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to view your jobs.",
+        variant: "destructive",
+      });
+      return;
     }
-  ];
+    setCurrentView('my-jobs');
+  };
 
+  // Mock data for workers (keeping existing mock data)
   const mockWorkers = [
     {
       id: 1,
@@ -153,7 +146,7 @@ const Index = () => {
     }
   ];
 
-  const filteredJobs = mockJobs.filter(job => 
+  const filteredJobs = realJobs.filter(job => 
     selectedCategories.includes(job.category) && !swipedJobs.includes(job.id)
   );
 
@@ -240,6 +233,15 @@ const Index = () => {
           >
             {userType === 'customer' ? 'Find Workers' : 'Find Jobs'}
           </Button>
+          {user && userType === 'customer' && (
+            <Button
+              variant={currentView === 'my-jobs' ? 'default' : 'ghost'}
+              className="flex-1"
+              onClick={handleMyJobsClick}
+            >
+              My Jobs
+            </Button>
+          )}
           <Button
             variant={currentView === 'matches' ? 'default' : 'ghost'}
             className="flex-1 flex items-center gap-2"
@@ -250,6 +252,13 @@ const Index = () => {
           </Button>
         </div>
       </div>
+
+      {/* Post Job Button for Customers */}
+      {user && userType === 'customer' && currentView !== 'matches' && (
+        <div className="max-w-md mx-auto px-4 pb-4">
+          <PostJobModal onJobPosted={fetchJobs} />
+        </div>
+      )}
 
       {/* Content */}
       <div className="max-w-md mx-auto px-4 pb-8">
@@ -288,7 +297,18 @@ const Index = () => {
                   filteredJobs.map((job) => (
                     <ServiceCard 
                       key={job.id} 
-                      job={job} 
+                      job={{
+                        id: job.id,
+                        title: job.title,
+                        location: job.location || '',
+                        price: job.price || '',
+                        duration: job.duration || '',
+                        category: job.category,
+                        description: job.description || '',
+                        images: job.media_urls || [],
+                        urgency: job.urgency,
+                        dateTime: job.date_time || ''
+                      }} 
                       onSwipe={handleJobSwipe}
                     />
                   ))
@@ -303,6 +323,42 @@ const Index = () => {
               </div>
             )}
           </div>
+        ) : currentView === 'my-jobs' ? (
+          user ? (
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">My Posted Jobs</h3>
+              {realJobs
+                .filter(job => job.customer_id === user.id)
+                .map((job) => (
+                  <Card key={job.id} className="p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-semibold">{job.title}</h4>
+                      <Badge variant={job.status === 'active' ? 'default' : 'secondary'}>
+                        {job.status}
+                      </Badge>
+                    </div>
+                    <p className="text-gray-600 text-sm mb-2">{job.description}</p>
+                    <div className="flex gap-2 text-xs text-gray-500">
+                      <span>{job.category}</span>
+                      <span>•</span>
+                      <span>{job.location}</span>
+                      <span>•</span>
+                      <span>{job.price}</span>
+                    </div>
+                  </Card>
+                ))}
+            </div>
+          ) : (
+            <Card className="p-8 text-center">
+              <h3 className="text-lg font-semibold mb-4">Login Required</h3>
+              <p className="text-gray-600 mb-4">
+                Please log in to view your posted jobs.
+              </p>
+              <Button onClick={() => window.location.href = '/auth'}>
+                Go to Login
+              </Button>
+            </Card>
+          )
         ) : (
           user ? (
             <MatchesDashboard userType={userType} />

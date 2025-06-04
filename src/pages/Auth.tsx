@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,9 +9,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@supabase/supabase-js';
 import { ArrowLeft, Users, Briefcase } from 'lucide-react';
+import AvatarUpload from '@/components/AvatarUpload';
 
 const Auth = () => {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,15 +24,26 @@ const Auth = () => {
   useEffect(() => {
     // Check if user is already logged in
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         if (session?.user) {
           setUser(session.user);
+          
+          // Fetch user profile
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+          
+          setProfile(profileData);
+          
           // Redirect to home if logged in
           setTimeout(() => {
             window.location.href = '/';
           }, 1000);
         } else {
           setUser(null);
+          setProfile(null);
         }
       }
     );
@@ -45,6 +57,10 @@ const Auth = () => {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  const handleAvatarUpdate = (url: string) => {
+    setProfile((prev: any) => ({ ...prev, avatar_url: url }));
+  };
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,6 +126,17 @@ const Auth = () => {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 flex items-center justify-center">
         <Card className="p-8 text-center max-w-md">
           <h2 className="text-2xl font-bold mb-4">Welcome to Servync!</h2>
+          {profile && (
+            <div className="mb-4">
+              <AvatarUpload
+                userId={user.id}
+                currentAvatar={profile.avatar_url}
+                onAvatarUpdate={handleAvatarUpdate}
+                size="lg"
+              />
+              <p className="mt-2 text-gray-600">Upload your profile picture</p>
+            </div>
+          )}
           <p className="text-gray-600 mb-4">You are now logged in.</p>
           <p className="text-sm text-gray-500">Redirecting you to the app...</p>
         </Card>

@@ -9,6 +9,57 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      jobs: {
+        Row: {
+          category: string
+          created_at: string | null
+          customer_id: string
+          date_time: string | null
+          description: string | null
+          duration: string | null
+          id: string
+          location: string | null
+          media_urls: string[] | null
+          price: string | null
+          status: string | null
+          title: string
+          updated_at: string | null
+          urgency: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          customer_id: string
+          date_time?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          location?: string | null
+          media_urls?: string[] | null
+          price?: string | null
+          status?: string | null
+          title: string
+          updated_at?: string | null
+          urgency?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          customer_id?: string
+          date_time?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          location?: string | null
+          media_urls?: string[] | null
+          price?: string | null
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+          urgency?: string | null
+        }
+        Relationships: []
+      }
       matches: {
         Row: {
           created_at: string | null
@@ -50,6 +101,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string | null
           full_name: string | null
           id: string
@@ -59,6 +111,7 @@ export type Database = {
           user_type: string
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string | null
           full_name?: string | null
           id: string
@@ -68,6 +121,7 @@ export type Database = {
           user_type: string
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string | null
           full_name?: string | null
           id?: string
