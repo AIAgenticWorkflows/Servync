@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,15 +7,68 @@ import ServiceCard from '@/components/ServiceCard';
 import WorkerCard from '@/components/WorkerCard';
 import JobPreferences from '@/components/JobPreferences';
 import MatchesDashboard from '@/components/MatchesDashboard';
-import { Users, Briefcase, Heart } from 'lucide-react';
+import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { User } from '@supabase/supabase-js';
+import { useToast } from '@/hooks/use-toast';
 
 const Index = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
   const [userType, setUserType] = useState<'customer' | 'worker'>('customer');
   const [currentView, setCurrentView] = useState<'browse' | 'matches'>('browse');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['Plumbing', 'Electrical', 'Cleaning', 'Handyman']);
   const [swipedJobs, setSwipedJobs] = useState<number[]>([]);
   const [swipedWorkers, setSwipedWorkers] = useState<number[]>([]);
+  const { toast } = useToast();
 
+  useEffect(() => {
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      }
+    );
+
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to log out. Please try again.",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Success",
+        description: "Logged out successfully.",
+      });
+    }
+  };
+
+  const handleMatchesClick = () => {
+    if (!user) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to view your matches.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setCurrentView('matches');
+  };
+
+  // Mock data - same as before
   const mockJobs = [
     {
       id: 1,
@@ -113,32 +167,64 @@ const Index = () => {
     setSwipedWorkers(prev => [...prev, workerId]);
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-md mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-gray-900">ServiceMatch</h1>
-            <div className="flex bg-gray-100 rounded-lg p-1">
-              <Button
-                variant={userType === 'customer' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setUserType('customer')}
-                className="flex items-center gap-1"
-              >
-                <Users className="w-4 h-4" />
-                Customer
-              </Button>
-              <Button
-                variant={userType === 'worker' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setUserType('worker')}
-                className="flex items-center gap-1"
-              >
-                <Briefcase className="w-4 h-4" />
-                Worker
-              </Button>
+            <h1 className="text-xl font-bold text-gray-900">Servync</h1>
+            <div className="flex items-center gap-3">
+              {user ? (
+                <>
+                  <div className="flex bg-gray-100 rounded-lg p-1">
+                    <Button
+                      variant={userType === 'customer' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setUserType('customer')}
+                      className="flex items-center gap-1"
+                    >
+                      <Users className="w-4 h-4" />
+                      Customer
+                    </Button>
+                    <Button
+                      variant={userType === 'worker' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setUserType('worker')}
+                      className="flex items-center gap-1"
+                    >
+                      <Briefcase className="w-4 h-4" />
+                      Worker
+                    </Button>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleLogout}
+                    className="p-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  onClick={() => window.location.href = '/auth'}
+                  size="sm"
+                >
+                  Login
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -157,7 +243,7 @@ const Index = () => {
           <Button
             variant={currentView === 'matches' ? 'default' : 'ghost'}
             className="flex-1 flex items-center gap-2"
-            onClick={() => setCurrentView('matches')}
+            onClick={handleMatchesClick}
           >
             <Heart className="w-4 h-4" />
             Matches
@@ -218,7 +304,19 @@ const Index = () => {
             )}
           </div>
         ) : (
-          <MatchesDashboard userType={userType} />
+          user ? (
+            <MatchesDashboard userType={userType} />
+          ) : (
+            <Card className="p-8 text-center">
+              <h3 className="text-lg font-semibold mb-4">Login Required</h3>
+              <p className="text-gray-600 mb-4">
+                Please log in to view your matches and connect with {userType === 'customer' ? 'workers' : 'customers'}.
+              </p>
+              <Button onClick={() => window.location.href = '/auth'}>
+                Go to Login
+              </Button>
+            </Card>
+          )
         )}
       </div>
     </div>
