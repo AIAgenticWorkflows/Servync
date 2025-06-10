@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -179,37 +180,38 @@ const Index = () => {
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-bold text-gray-900">Servync</h1>
             <div className="flex items-center gap-3">
+              {/* User Type Toggle - Always visible */}
+              <div className="flex bg-gray-100 rounded-lg p-1">
+                <Button
+                  variant={userType === 'customer' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setUserType('customer')}
+                  className="flex items-center gap-1"
+                >
+                  <Users className="w-4 h-4" />
+                  Customer
+                </Button>
+                <Button
+                  variant={userType === 'worker' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setUserType('worker')}
+                  className="flex items-center gap-1"
+                >
+                  <Briefcase className="w-4 h-4" />
+                  Worker
+                </Button>
+              </div>
+              
+              {/* Login/Logout - Only show login button when not authenticated */}
               {user ? (
-                <>
-                  <div className="flex bg-gray-100 rounded-lg p-1">
-                    <Button
-                      variant={userType === 'customer' ? 'default' : 'ghost'}
-                      size="sm"
-                      onClick={() => setUserType('customer')}
-                      className="flex items-center gap-1"
-                    >
-                      <Users className="w-4 h-4" />
-                      Customer
-                    </Button>
-                    <Button
-                      variant={userType === 'worker' ? 'default' : 'ghost'}
-                      size="sm"
-                      onClick={() => setUserType('worker')}
-                      className="flex items-center gap-1"
-                    >
-                      <Briefcase className="w-4 h-4" />
-                      Worker
-                    </Button>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleLogout}
-                    className="p-2"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </Button>
-                </>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="p-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
               ) : (
                 <Button
                   onClick={() => window.location.href = '/auth'}
