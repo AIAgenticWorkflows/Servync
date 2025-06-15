@@ -157,7 +157,7 @@ const Index = () => {
     setWorkerLocation(location);
   };
 
-  // Extend filterWorkers to optionally filter by location (simple substring for mock data)
+  // Extend filterWorkers to more intelligently filter by location: match any word/phrase
   const filterWorkers = (workers: any[]) => {
     return workers.filter(worker => {
       // If no search criteria, show all workers
@@ -179,12 +179,28 @@ const Index = () => {
             workerSkill.toLowerCase().includes(selectedSkill.toLowerCase())
           )
         );
-      
-      // Check if location matches (simple substring, case-insensitive)
-      const locationMatch = !workerLocation || (
-        (worker.location && worker.location.toLowerCase().includes(workerLocation.toLowerCase())) ||
-        (worker.distance && worker.distance.toLowerCase().includes(workerLocation.toLowerCase()))
-      );
+
+      // Improved location matching:
+      // - Split both worker location and search location into comma-separated chunks
+      // - Trim, lower-case, and check if any chunk in searchLocation appears in worker location or vice versa
+      let locationMatch = true;
+      if (workerLocation) {
+        // Split and normalize
+        const searchParts = workerLocation.toLowerCase().split(',').map(p => p.trim()).filter(Boolean);
+        const workerLocationStr = (worker.location || "").toLowerCase();
+        // Occasionally consider the worker's distance field as well (rare, but for completeness)
+        const workerDistStr = (worker.distance || "").toLowerCase();
+
+        // Match if ANY part of the search comes up in worker location string, OR vice versa
+        locationMatch = searchParts.some(part =>
+          part.length > 0 &&
+          (
+            workerLocationStr.includes(part) ||
+            workerDistStr.includes(part)
+          )
+        );
+      }
+
       return searchMatch && skillsMatch && locationMatch;
     });
   };
