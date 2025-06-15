@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslate } from '@/utils/translate';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { User } from 'lucide-react';
+import { User as UserIcon } from 'lucide-react'; // alias the icon import
 
 const Index = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -647,7 +647,7 @@ const Index = () => {
                         className="flex items-center justify-center p-2"
                         aria-label={t('Update Profile')}
                       >
-                        <User className="w-5 h-5" />
+                        <UserIcon className="w-5 h-5" /> {/* updated icon usage */}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>{t('Update Profile')}</TooltipContent>
