@@ -8,7 +8,7 @@ import JobPreferences from '@/components/JobPreferences';
 import WorkerSearch from '@/components/WorkerSearch';
 import MatchesDashboard from '@/components/MatchesDashboard';
 import PostJobModal from '@/components/PostJobModal';
-import WorkerProfileEditModal from '@/components/WorkerProfileEditModal';
+import WorkerProfileEditButton from "@/components/WorkerProfileEditButton";
 import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
@@ -637,29 +637,9 @@ const Index = () => {
               
               {/* Profile edit (worker only & logged in) */}
               {user && userType === 'worker' && (
-                <>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setShowProfileModal(true)}
-                        className="flex items-center justify-center p-2"
-                        aria-label={t('Update Profile')}
-                      >
-                        <UserIcon className="w-5 h-5" /> {/* updated icon usage */}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t('Update Profile')}</TooltipContent>
-                  </Tooltip>
-                  <WorkerProfileEditModal
-                    userId={user.id}
-                    open={showProfileModal}
-                    setOpen={setShowProfileModal}
-                  />
-                </>
+                <WorkerProfileEditButton userId={user.id} />
               )}
-
+              
               {/* Login/Logout - Only show login button when not authenticated */}
               {user ? (
                 <Button
