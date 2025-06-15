@@ -343,6 +343,31 @@ const Index = () => {
     "Painting", "Moving", "Carpentry", "Solar Installation", "HVAC"
   ];
 
+  // Helper mappings for text -> skill keys
+  // Add common synonyms and profession words that map to skillKeys
+  const professionToSkill: Record<string, string> = {
+    plumber: "Plumbing",
+    plumbing: "Plumbing",
+    electrician: "Electrical",
+    cleaning: "Cleaning",
+    cleaner: "Cleaning",
+    handyman: "Handyman",
+    gardener: "Gardening",
+    gardening: "Gardening",
+    painter: "Painting",
+    painting: "Painting",
+    mover: "Moving",
+    moving: "Moving",
+    carpenter: "Carpentry",
+    carpentry: "Carpentry",
+    "solar installer": "Solar Installation",
+    "solar installation": "Solar Installation",
+    hvac: "HVAC",
+    "ac repair": "HVAC",
+    cook: "Cooking",
+    cooking: "Cooking",
+  };
+
   const handleWorkerSearch = (searchTerm: string, selectedSkills: string[], location: string) => {
     setWorkerSearchTerm(searchTerm);
     setWorkerSelectedSkills(selectedSkills);
@@ -353,36 +378,40 @@ const Index = () => {
   // If any word in search location appears in worker location (or vice versa), it's considered a match
   const filterWorkers = (workers: any[]) => {
     // Helper to find if the search text matches a known skill
-    const skillMatchFromText = (text: string) => {
-      const term = text.trim().toLowerCase();
-      // Try to map to one of the known skillKeys, using translated forms as well
-      for (const key of skillKeys) {
-        // Exact match to English
-        if (key.toLowerCase() === term) return key;
-        // Remove trailing s/es for plural handling (basic, not perfect)
-        if (key.toLowerCase().replace(/s$/, '') === term.replace(/s$/, '')) return key;
-        // Check translation
-        if (t(key).toLowerCase() === term) return key;
-        if (t(key).toLowerCase().replace(/s$/, '') === term.replace(/s$/, '')) return key;
-      }
-      return null;
-    };
+    const canonicalSkillKeys = [...skillKeys];
 
-    // If search text appears within a sentence (e.g., "I want a plumber"), try to map to a skill
+    // Improved: semantic mapping from sentence to skill, using the above dictionary and combined logic
     const extractSkillKeyFromSentence = (sentence: string): string | null => {
-      const words = sentence.toLowerCase().split(/[\s,;.]+/);
-      for (const word of words) {
-        const matched = skillMatchFromText(word);
-        if (matched) return matched;
+      const lower = sentence.toLowerCase();
+      // Try to find explicit profession/skill words by mapping
+      for (const prof in professionToSkill) {
+        // Very loose match: look for the word anywhere in the sentence as a whole word or part phrase
+        const re = new RegExp(`\\b${prof}\\b`, "i");
+        if (re.test(lower)) {
+          return professionToSkill[prof];
+        }
       }
-      // Try matching phrases in order
-      for (const key of skillKeys) {
-        // match whole phrase in sentence
+      // As fallback, logic from before: does a canonical skill (or its translation) appear as a word/phrase?
+      for (const key of canonicalSkillKeys) {
         if (
-          sentence.toLowerCase().includes(key.toLowerCase()) ||
-          sentence.toLowerCase().includes(t(key).toLowerCase())
+          lower.includes(key.toLowerCase()) ||
+          lower.includes(t(key).toLowerCase())
         ) {
           return key;
+        }
+      }
+      // Check individual words for loose matches (like plural or similar pattern)
+      const words = lower.split(/[\s,;.]+/);
+      for (const word of words) {
+        for (const key of canonicalSkillKeys) {
+          if (
+            key.toLowerCase() === word ||
+            key.toLowerCase().replace(/s$/, "") === word.replace(/s$/, "") ||
+            t(key).toLowerCase() === word ||
+            t(key).toLowerCase().replace(/s$/, "") === word.replace(/s$/, "")
+          ) {
+            return key;
+          }
         }
       }
       return null;
