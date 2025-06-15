@@ -30,6 +30,8 @@ const Index = () => {
   const [jobPrefLocation, setJobPrefLocation] = useState<string>(""); // New state for job preference location
   const [workerLocation, setWorkerLocation] = useState(""); // state for location filter
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [workerPage, setWorkerPage] = useState(1);
+  const workersPerPage = 3; // how many workers per page
   const { toast } = useToast();
   const t = useTranslate();
 
@@ -153,7 +155,51 @@ const Index = () => {
       lastJob: "Installed ceiling fans - 3 hours ago",
       verified: true,
       responseTime: "Usually responds within 1 hour"
+    },
+    // Additional mock workers to test pagination and navigation:
+    {
+      id: 4,
+      name: "Emily Thomas",
+      rating: 4.6,
+      completedJobs: 47,
+      skills: ["Gardening", "Landscaping"],
+      location: "Vacoas",
+      distance: "3.2 km",
+      hourlyRate: "Rs 300/hr",
+      avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face",
+      lastJob: "Garden maintenance - 6 days ago",
+      verified: false,
+      responseTime: "Usually responds within 4 hours"
+    },
+    {
+      id: 5,
+      name: "Jean-David Pascal",
+      rating: 4.3,
+      completedJobs: 19,
+      skills: ["Handyman", "Painting"],
+      location: "Rose Hill",
+      distance: "4.3 km",
+      hourlyRate: "Rs 250/hr",
+      avatar: "https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=200&h=200&fit=crop&crop=face",
+      lastJob: "Apartment paint job - 4 days ago",
+      verified: true,
+      responseTime: "Usually responds within 6 hours"
+    },
+    {
+      id: 6,
+      name: "Fatima Dar",
+      rating: 4.9,
+      completedJobs: 80,
+      skills: ["Cooking", "Cleaning"],
+      location: "Port Louis",
+      distance: "6.9 km",
+      hourlyRate: "Rs 400/hr",
+      avatar: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=200&h=200&fit=crop&crop=face",
+      lastJob: "Catered birthday event - 1 week ago",
+      verified: false,
+      responseTime: "Usually responds within 45 min"
     }
+    // Add more as needed...
   ];
 
   // Mapping from city names to countries for location search
@@ -237,6 +283,16 @@ const Index = () => {
   const handleWorkerSwipe = (direction: 'left' | 'right', workerId: number) => {
     setSwipedWorkers(prev => [...prev, workerId]);
   };
+
+  // Logic to handle paged workers display for customers
+  const paginatedWorkers = (() => {
+    const all = filterWorkers(mockWorkers.filter(worker => !swipedWorkers.includes(worker.id)));
+    const start = (workerPage - 1) * workersPerPage;
+    return all.slice(start, start + workersPerPage);
+  })();
+
+  const totalFilteredWorkers = filterWorkers(mockWorkers.filter(worker => !swipedWorkers.includes(worker.id))).length;
+  const totalWorkerPages = Math.max(Math.ceil(totalFilteredWorkers / workersPerPage), 1);
 
   if (loading) {
     return (
@@ -396,8 +452,8 @@ const Index = () => {
             
             {userType === 'customer' ? (
               <div className="space-y-4">
-                {availableWorkers.length > 0 ? (
-                  availableWorkers.map((worker) => (
+                {paginatedWorkers.length > 0 ? (
+                  paginatedWorkers.map((worker) => (
                     <WorkerCard 
                       key={worker.id} 
                       worker={worker} 
@@ -412,8 +468,40 @@ const Index = () => {
                     </p>
                   </Card>
                 )}
+                {/* Paging control, only show if >1 page */}
+                {totalWorkerPages > 1 && (
+                  <div className="flex justify-center mt-4">
+                    <nav className="flex gap-2" aria-label="Pagination">
+                      <button
+                        onClick={() => setWorkerPage(Math.max(workerPage - 1, 1))}
+                        className={`px-3 py-2 rounded-md ${workerPage === 1 ? "bg-gray-300 text-gray-400 cursor-default" : "bg-white hover:bg-gray-100 text-gray-700"}`}
+                        disabled={workerPage === 1}
+                      >
+                        &lt;
+                      </button>
+                      {[...Array(totalWorkerPages)].map((_, i) => (
+                        <button
+                          key={i + 1}
+                          onClick={() => setWorkerPage(i + 1)}
+                          className={`px-3 py-2 rounded-md ${workerPage === i + 1 ? "bg-blue-600 text-white" : "bg-white hover:bg-blue-50 text-blue-600"}`}
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
+                      <button
+                        onClick={() => setWorkerPage(Math.min(workerPage + 1, totalWorkerPages))}
+                        className={`px-3 py-2 rounded-md ${workerPage === totalWorkerPages ? "bg-gray-300 text-gray-400 cursor-default" : "bg-white hover:bg-gray-100 text-gray-700"}`}
+                        disabled={workerPage === totalWorkerPages}
+                      >
+                        &gt;
+                      </button>
+                    </nav>
+                  </div>
+                )}
               </div>
             ) : (
+              // ... keep existing code (worker view) ...
+              // No paging for jobs (not needed for now)
               <div className="space-y-4">
                 {filteredJobs.length > 0 ? (
                   filteredJobs.map((job) => (
