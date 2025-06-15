@@ -398,15 +398,15 @@ const Index = () => {
     // Improved: semantic mapping from sentence to skill, using the above dictionary and combined logic
     const extractSkillKeyFromSentence = (sentence: string): string | null => {
       const lower = sentence.toLowerCase();
-      // Try to find explicit profession/skill words by mapping
+
+      // Try to find explicit profession/skill words as full phrase (as before)
       for (const prof in professionToSkill) {
-        // Very loose match: look for the word anywhere in the sentence as a whole word or part phrase
         const re = new RegExp(`\\b${prof}\\b`, "i");
         if (re.test(lower)) {
           return professionToSkill[prof];
         }
       }
-      // As fallback, logic from before: does a canonical skill (or its translation) appear as a word/phrase?
+      // Try to find canonical skill in sentence (as before)
       for (const key of canonicalSkillKeys) {
         if (
           lower.includes(key.toLowerCase()) ||
@@ -415,9 +415,19 @@ const Index = () => {
           return key;
         }
       }
-      // Check individual words for loose matches (like plural or similar pattern)
+      // New: check individual words for mapping to either professionToSkill or canonical skill
       const words = lower.split(/[\s,;.]+/);
       for (const word of words) {
+        // First, check profession/synonym mapping
+        for (const prof in professionToSkill) {
+          if (
+            prof === word || // match exact word
+            prof.replace(/s$/, "") === word.replace(/s$/, "")
+          ) {
+            return professionToSkill[prof];
+          }
+        }
+        // Then, check canonical skills by word
         for (const key of canonicalSkillKeys) {
           if (
             key.toLowerCase() === word ||
