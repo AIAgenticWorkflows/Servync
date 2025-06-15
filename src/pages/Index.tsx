@@ -157,9 +157,8 @@ const Index = () => {
     setWorkerLocation(location);
   };
 
-  // Updated to allow broader location matching: 
-  // Matches if any word/chunk in search location is found in worker location, 
-  // or if any word/chunk in worker location is found in the search location
+  // Updated to allow broader location matching by tokenizing location strings:
+  // If any word in search location appears in worker location (or vice versa), it's considered a match
   const filterWorkers = (workers: any[]) => {
     return workers.filter(worker => {
       // If no search criteria, show all workers
@@ -185,10 +184,26 @@ const Index = () => {
         const workerLocStr = (worker.location || "").toLowerCase();
         const searchLocStr = workerLocation.toLowerCase();
 
-        // Broader search: show results if search is included in worker location, or vice versa
+        // Tokenize locations for broader matching
+        const splitAndTrim = (str: string) =>
+          str
+            .split(/,|\s+/)
+            .map(x => x.trim())
+            .filter(Boolean)
+            .filter(x => x !== '');
+
+        const workerLocTokens = splitAndTrim(workerLocStr);
+        const searchLocTokens = splitAndTrim(searchLocStr);
+
+        // Match if any word/token from search is found in worker location,
+        // or if any word/token from worker location is found in the search input
         locationMatch =
-          workerLocStr.includes(searchLocStr) ||
-          searchLocStr.includes(workerLocStr);
+          searchLocTokens.some(token =>
+            workerLocStr.includes(token)
+          ) ||
+          workerLocTokens.some(token =>
+            searchLocStr.includes(token)
+          );
       }
 
       return searchMatch && skillsMatch && locationMatch;
