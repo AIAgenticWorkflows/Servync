@@ -11,6 +11,7 @@ import { User } from '@supabase/supabase-js';
 import { ArrowLeft, Users, Briefcase } from 'lucide-react';
 import AvatarUpload from '@/components/AvatarUpload';
 import { useTranslate } from '@/utils/translate';
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Auth = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -33,7 +34,7 @@ const Auth = () => {
           setUser(session.user);
           setTimeout(() => {
             window.location.href = '/';
-          }, 300);
+          }, 50); // Reduce redirect delay to near zero
         } else {
           setUser(null);
           setProfile(null);
@@ -117,7 +118,7 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
@@ -134,8 +135,8 @@ const Auth = () => {
         description: t("You have been signed in successfully."),
       });
       // Fast redirect on successful sign in
+      setUser(data.user); // Directly set user, no await or invalid object
       window.location.href = "/";
-      setUser(await supabase.auth.getUser());
     }
     setLoading(false);
   };
@@ -178,6 +179,8 @@ const Auth = () => {
               <ArrowLeft className="w-4 h-4" />
             </Button>
             <h1 className="text-xl font-bold text-gray-900">{t("Servync")}</h1>
+            <div className="flex-1" />
+            <LanguageSwitcher />
           </div>
         </div>
       </div>
