@@ -1,9 +1,9 @@
-
 import { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Star, CheckCircle, Clock, X, Heart } from 'lucide-react';
+import { MapPin, Star, CheckCircle, Clock, X, Heart, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface Worker {
@@ -27,6 +27,7 @@ interface WorkerCardProps {
 }
 
 const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
+  const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
@@ -94,6 +95,11 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
     }
     
     setDragOffset(0);
+  };
+
+  const handleViewProfile = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigate(`/worker/${worker.id}`);
   };
 
   const getSkillColor = (skill: string) => {
@@ -238,6 +244,14 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
           >
             <X className="w-4 h-4" />
             Skip
+          </Button>
+          <Button 
+            variant="outline"
+            className="flex items-center justify-center gap-2"
+            onClick={handleViewProfile}
+          >
+            <Eye className="w-4 h-4" />
+            View Profile
           </Button>
           <Button 
             className="flex-1 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600"
