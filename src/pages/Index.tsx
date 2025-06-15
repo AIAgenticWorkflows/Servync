@@ -180,19 +180,15 @@ const Index = () => {
           )
         );
 
-      // More flexible location matching: allow for country/region/area inclusion bidirectionally
       let locationMatch = true;
       if (workerLocation) {
-        // Split to words/chunks, remove empties
-        const searchParts = workerLocation.toLowerCase().split(/,|\s/).map(x => x.trim()).filter(Boolean);
         const workerLocStr = (worker.location || "").toLowerCase();
-        const workerLocParts = workerLocStr.split(/,|\s/).map(x => x.trim()).filter(Boolean);
+        const searchLocStr = workerLocation.toLowerCase();
 
-        // broaden to also include separate words for wider matching
-        locationMatch = searchParts.some(searchPart =>
-          workerLocStr.includes(searchPart) ||
-          workerLocParts.some(wpart => searchPart.includes(wpart) || wpart.includes(searchPart))
-        );
+        // Broader search: show results if search is included in worker location, or vice versa
+        locationMatch =
+          workerLocStr.includes(searchLocStr) ||
+          searchLocStr.includes(workerLocStr);
       }
 
       return searchMatch && skillsMatch && locationMatch;
