@@ -4,20 +4,19 @@ import { Input } from "@/components/ui/input";
 import { MapPin } from "lucide-react";
 
 interface Suggestion {
-  place_name: string;
-  center: [number, number];
+  display_name: string;
+  lat: string;
+  lon: string;
 }
 
 interface LocationSearchInputProps {
   value: string;
   onChange: (value: string) => void;
-  mapboxToken?: string;
 }
 
 const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
   value,
   onChange,
-  mapboxToken,
 }) => {
   const [query, setQuery] = useState(value || "");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -30,20 +29,27 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
   }, [value]);
 
   useEffect(() => {
-    if (query.length < 2 || !mapboxToken) {
+    if (query.length < 2) {
       setSuggestions([]);
       setShowDropdown(false);
       return;
     }
     setLoading(true);
+
     const fetchSuggestions = async () => {
       try {
-        const endpoint = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+        // Nominatim free endpoint
+        const endpoint = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
           query
-        )}.json?access_token=${mapboxToken}&autocomplete=true&country=MU`;
-        const res = await fetch(endpoint);
+        )}&format=json&addressdetails=1&limit=8`;
+        const res = await fetch(endpoint, {
+          headers: {
+            "Accept-Language": "en",
+            "User-Agent": "ServyncApp/1.0 (test@servync.com)", // polite, may help avoid rate limiting
+          },
+        });
         const data = await res.json();
-        setSuggestions(data.features || []);
+        setSuggestions(data || []);
         setShowDropdown(true);
         setLoading(false);
       } catch (error) {
@@ -54,12 +60,15 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     };
     const debounce = setTimeout(fetchSuggestions, 250);
     return () => clearTimeout(debounce);
-  }, [query, mapboxToken]);
+  }, [query]);
 
   // Close dropdown when outside clicked
   useEffect(() => {
     function onClick(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setShowDropdown(false);
       }
     }
@@ -85,38 +94,29 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
           onFocus={() => {
             if (suggestions.length > 0) setShowDropdown(true);
           }}
+          autoComplete="off"
         />
       </div>
       {showDropdown && suggestions.length > 0 && (
         <div className="absolute left-0 right-0 mt-1 bg-white z-50 rounded-md shadow-lg border divide-y divide-gray-100 max-h-56 overflow-auto">
-          {suggestions.map((feature: any, idx: number) => (
+          {suggestions.map((feature, idx) => (
             <div
-              key={feature.id || feature.place_name + idx}
+              key={feature.lat + feature.lon + idx}
               className="px-4 py-2 hover:bg-blue-50 cursor-pointer text-sm"
               onClick={() => {
-                onChange(feature.place_name);
-                setQuery(feature.place_name);
+                onChange(feature.display_name);
+                setQuery(feature.display_name);
                 setShowDropdown(false);
               }}
             >
-              {feature.place_name}
+              {feature.display_name}
             </div>
           ))}
         </div>
       )}
-      {!mapboxToken && (
-        <div className="text-xs text-red-600 mt-2">
-          To use location search, you must provide your Mapbox public token. <br />
-          <a
-            href="https://account.mapbox.com/access-tokens/"
-            className="text-blue-700 underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Get your Mapbox token
-          </a>
-        </div>
-      )}
+      <div className="text-xs text-gray-400 mt-2">
+        Location powered by <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" className="underline text-blue-600">OpenStreetMap</a>.
+      </div>
     </div>
   );
 };

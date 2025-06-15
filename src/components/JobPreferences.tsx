@@ -122,7 +122,6 @@ const JobPreferences = ({
             <LocationSearchInput
               value={location ?? ""}
               onChange={onLocationChange ? onLocationChange : () => {}}
-              mapboxToken={mapboxToken}
             />
           </div>
         </div>
