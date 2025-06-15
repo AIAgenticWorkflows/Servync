@@ -151,6 +151,14 @@ const Index = () => {
     }
   ];
 
+  // Mapping from city names to countries for location search
+  const cityToCountry: Record<string, string> = {
+    "quatre bornes": "mauritius",
+    "curepipe": "mauritius",
+    "phoenix": "mauritius",
+    // Add more as you expand!
+  };
+
   const handleWorkerSearch = (searchTerm: string, selectedSkills: string[], location: string) => {
     setWorkerSearchTerm(searchTerm);
     setWorkerSelectedSkills(selectedSkills);
@@ -182,28 +190,29 @@ const Index = () => {
       let locationMatch = true;
       if (workerLocation) {
         const workerLocStr = (worker.location || "").toLowerCase();
-        const searchLocStr = workerLocation.toLowerCase();
+        const searchLocStr = workerLocation.toLowerCase().trim();
 
-        // Tokenize locations for broader matching
-        const splitAndTrim = (str: string) =>
-          str
-            .split(/,|\s+/)
-            .map(x => x.trim())
-            .filter(Boolean)
-            .filter(x => x !== '');
-
-        const workerLocTokens = splitAndTrim(workerLocStr);
-        const searchLocTokens = splitAndTrim(searchLocStr);
-
-        // Match if any word/token from search is found in worker location,
-        // or if any word/token from worker location is found in the search input
+        // If search is direct substring match (as fallback)
         locationMatch =
-          searchLocTokens.some(token =>
-            workerLocStr.includes(token)
-          ) ||
-          workerLocTokens.some(token =>
-            searchLocStr.includes(token)
+          workerLocStr.includes(searchLocStr) ||
+          searchLocStr.includes(workerLocStr);
+
+        // City-to-country enhancement:
+        if (!locationMatch) {
+          // Is search a country, and worker's city maps to that country?
+          const mappedCountry = cityToCountry[workerLocStr] || '';
+          if (mappedCountry && mappedCountry === searchLocStr) {
+            locationMatch = true;
+          }
+        }
+        // Optional: also handle country search by mapping city synonyms
+        if (!locationMatch) {
+          // Is user searching city, and worker is explicitly in that city?
+          locationMatch = Object.keys(cityToCountry).some(
+            city => 
+              city === searchLocStr && workerLocStr === city
           );
+        }
       }
 
       return searchMatch && skillsMatch && locationMatch;
