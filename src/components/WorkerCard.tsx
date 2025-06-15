@@ -1,3 +1,4 @@
+
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
@@ -75,18 +76,21 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
     startX.current = e.clientX;
     setIsDragging(true);
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDragging) return;
+    e.preventDefault();
     const diff = e.clientX - startX.current;
     setDragOffset(diff);
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: React.MouseEvent) => {
     if (!isDragging) return;
+    e.preventDefault();
     setIsDragging(false);
     
     if (Math.abs(dragOffset) > 100) {
@@ -98,7 +102,10 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
   };
 
   const handleViewProfile = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
+    console.log('View Profile clicked for worker:', worker.id);
+    console.log('Navigating to:', `/worker/${worker.id}`);
     navigate(`/worker/${worker.id}`);
   };
 
@@ -247,8 +254,9 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
           </Button>
           <Button 
             variant="outline"
-            className="flex items-center justify-center gap-2"
+            className="flex items-center justify-center gap-2 z-20 relative"
             onClick={handleViewProfile}
+            type="button"
           >
             <Eye className="w-4 h-4" />
             View Profile
