@@ -82,7 +82,20 @@ const translations = {
     "Create a password": "Create a password",
     "I am a:": "I am a:",
     "Join Servync": "Join Servync",
-    "Connect with trusted local services": "Connect with trusted local services"
+    "Connect with trusted local services": "Connect with trusted local services",
+    "Plumbing": "Plumbing",
+    "Basic Electrical": "Basic Electrical",
+    "Electrical": "Electrical",
+    "House Cleaning": "House Cleaning",
+    "Office Cleaning": "Office Cleaning",
+    "Solar Installation": "Solar Installation",
+    "Installation solaire": "Solar Installation",
+    "Gardening": "Gardening",
+    "Painting": "Painting",
+    "Moving": "Moving",
+    "Carpentry": "Carpentry",
+    "HVAC": "HVAC",
+    "Handyman": "Handyman"
   },
   "fr": {
     "Find Workers": "Trouver des intervenants",
@@ -135,6 +148,7 @@ const translations = {
     "Moving": "Déménagement",
     "Carpentry": "Menuiserie",
     "Solar Installation": "Installation solaire",
+    "Installation solaire": "Installation solaire",
     "HVAC": "CVC",
     "Handyman": "Bricoleur",
     "Cleaning": "Nettoyage",
@@ -164,7 +178,20 @@ const translations = {
     "Create a password": "Créez un mot de passe",
     "I am a:": "Je suis :",
     "Join Servync": "Rejoindre Servync",
-    "Connect with trusted local services": "Trouvez les professionnels locaux de confiance"
+    "Connect with trusted local services": "Trouvez les professionnels locaux de confiance",
+    "Plumbing": "Plomberie",
+    "Basic Electrical": "Électricité de base",
+    "Electrical": "Électricité",
+    "House Cleaning": "Ménage de maison",
+    "Office Cleaning": "Nettoyage de bureau",
+    "Solar Installation": "Installation solaire",
+    "Installation solaire": "Installation solaire",
+    "Gardening": "Jardinage",
+    "Painting": "Peinture",
+    "Moving": "Déménagement",
+    "Carpentry": "Menuiserie",
+    "HVAC": "CVC",
+    "Handyman": "Bricoleur"
   }
 };
 
