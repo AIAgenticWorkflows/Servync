@@ -361,6 +361,7 @@ const Index = () => {
   // Helper mappings for text -> skill keys
   // Add common synonyms and profession words that map to skillKeys
   const professionToSkill: Record<string, string> = {
+    // --- ENGLISH ---
     plumber: "Plumbing",
     plumbing: "Plumbing",
     electrician: "Electrical",
@@ -372,7 +373,7 @@ const Index = () => {
     painter: "Painting",
     painting: "Painting",
     mover: "Moving",
-    move: "Moving",         // <-- ADDED LINE
+    move: "Moving",
     moving: "Moving",
     carpenter: "Carpentry",
     carpentry: "Carpentry",
@@ -382,6 +383,36 @@ const Index = () => {
     "ac repair": "HVAC",
     cook: "Cooking",
     cooking: "Cooking",
+    // --- FRENCH ---
+    plombier: "Plumbing",
+    plomberie: "Plumbing",
+    "réparer": "Handyman",
+    "réparation": "Handyman",
+    électricien: "Electrical",
+    électricité: "Electrical",
+    nettoyer: "Cleaning",
+    nettoyage: "Cleaning",
+    femme_de_menage: "Cleaning",
+    "femme de ménage": "Cleaning",
+    jardinier: "Gardening",
+    jardinage: "Gardening",
+    peindre: "Painting",
+    peinture: "Painting",
+    peintre: "Painting",
+    déménager: "Moving",
+    "déménagement": "Moving",
+    déplacer: "Moving",
+    menuisier: "Carpentry",
+    menuiserie: "Carpentry",
+    "installation solaire": "Solar Installation",
+    solaire: "Solar Installation",
+    "installer panneaux": "Solar Installation",
+    cvc: "HVAC",
+    "climatisation": "HVAC",
+    "réparer clim": "HVAC",
+    cuisinier: "Cooking",
+    cuisiner: "Cooking",
+    cuisine: "Cooking",
   };
 
   const handleWorkerSearch = (searchTerm: string, selectedSkills: string[], location: string) => {
