@@ -24,25 +24,16 @@ const Auth = () => {
   const t = useTranslate();
 
   useEffect(() => {
+    // Keep language up to date (ensures translation updates on switch)
+    document.title = t("Join Servync");
     // Check if user is already logged in
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         if (session?.user) {
           setUser(session.user);
-          
-          // Fetch user profile
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single();
-          
-          setProfile(profileData);
-          
-          // Redirect to home if logged in
           setTimeout(() => {
             window.location.href = '/';
-          }, 1000);
+          }, 300);
         } else {
           setUser(null);
           setProfile(null);
@@ -58,7 +49,7 @@ const Auth = () => {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [t]); // add t as dependency: if language changes, texts refresh
 
   const handleAvatarUpdate = (url: string) => {
     setProfile((prev: any) => ({ ...prev, avatar_url: url }));
@@ -66,9 +57,7 @@ const Auth = () => {
 
   const handleSocialLogin = async (provider: 'google' | 'facebook') => {
     setLoading(true);
-    
     const redirectUrl = `${window.location.origin}/`;
-    
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
@@ -81,7 +70,7 @@ const Auth = () => {
 
     if (error) {
       toast({
-        title: "Authentication failed",
+        title: t("Authentication failed"),
         description: error.message,
         variant: "destructive",
       });
@@ -110,14 +99,14 @@ const Auth = () => {
 
     if (error) {
       toast({
-        title: "Sign up failed",
+        title: t("Sign up failed"),
         description: error.message,
         variant: "destructive",
       });
     } else {
       toast({
-        title: "Success!",
-        description: "Please check your email to confirm your account.",
+        title: t("Success!"),
+        description: t("Please check your email to confirm your account."),
       });
     }
 
@@ -135,17 +124,19 @@ const Auth = () => {
 
     if (error) {
       toast({
-        title: "Sign in failed",
+        title: t("Sign in failed"),
         description: error.message,
         variant: "destructive",
       });
     } else {
       toast({
-        title: "Welcome back!",
-        description: "You have been signed in successfully.",
+        title: t("Welcome back!"),
+        description: t("You have been signed in successfully."),
       });
+      // Fast redirect on successful sign in
+      window.location.href = "/";
+      setUser(await supabase.auth.getUser());
     }
-
     setLoading(false);
   };
 
@@ -237,7 +228,6 @@ const Auth = () => {
               </svg>
               {t('Continue with Google')}
             </Button>
-            
             <Button
               variant="outline"
               className="w-full flex items-center gap-2"
