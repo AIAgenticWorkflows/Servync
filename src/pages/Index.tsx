@@ -338,6 +338,11 @@ const Index = () => {
     // Add more as you expand!
   };
 
+  const skillKeys = [
+    "Plumbing", "Electrical", "Cleaning", "Handyman", "Gardening", 
+    "Painting", "Moving", "Carpentry", "Solar Installation", "HVAC"
+  ];
+
   const handleWorkerSearch = (searchTerm: string, selectedSkills: string[], location: string) => {
     setWorkerSearchTerm(searchTerm);
     setWorkerSelectedSkills(selectedSkills);
@@ -347,23 +352,88 @@ const Index = () => {
   // Updated to allow broader location matching by tokenizing location strings:
   // If any word in search location appears in worker location (or vice versa), it's considered a match
   const filterWorkers = (workers: any[]) => {
+    // Helper to find if the search text matches a known skill
+    const skillMatchFromText = (text: string) => {
+      const term = text.trim().toLowerCase();
+      // Try to map to one of the known skillKeys, using translated forms as well
+      for (const key of skillKeys) {
+        // Exact match to English
+        if (key.toLowerCase() === term) return key;
+        // Remove trailing s/es for plural handling (basic, not perfect)
+        if (key.toLowerCase().replace(/s$/, '') === term.replace(/s$/, '')) return key;
+        // Check translation
+        if (t(key).toLowerCase() === term) return key;
+        if (t(key).toLowerCase().replace(/s$/, '') === term.replace(/s$/, '')) return key;
+      }
+      return null;
+    };
+
+    // If search text appears within a sentence (e.g., "I want a plumber"), try to map to a skill
+    const extractSkillKeyFromSentence = (sentence: string): string | null => {
+      const words = sentence.toLowerCase().split(/[\s,;.]+/);
+      for (const word of words) {
+        const matched = skillMatchFromText(word);
+        if (matched) return matched;
+      }
+      // Try matching phrases in order
+      for (const key of skillKeys) {
+        // match whole phrase in sentence
+        if (
+          sentence.toLowerCase().includes(key.toLowerCase()) ||
+          sentence.toLowerCase().includes(t(key).toLowerCase())
+        ) {
+          return key;
+        }
+      }
+      return null;
+    };
+
+    // Determine if search term matches a known skill
+    const mappedSkillFromText = workerSearchTerm ? extractSkillKeyFromSentence(workerSearchTerm) : null;
+
     return workers.filter(worker => {
       // If no search criteria, show all workers
-      if (!workerSearchTerm && workerSelectedSkills.length === 0 && !workerLocation) {
+      if (
+        !workerSearchTerm &&
+        workerSelectedSkills.length === 0 &&
+        !workerLocation
+      ) {
         return true;
       }
 
-      const searchMatch = !workerSearchTerm || 
-        worker.skills.some((skill: string) => 
-          skill.toLowerCase().includes(workerSearchTerm.toLowerCase())
-        ) ||
-        worker.name.toLowerCase().includes(workerSearchTerm.toLowerCase());
+      // Search term logic: if it maps to a skill, match if worker has it
+      let searchMatch = true;
+      if (workerSearchTerm) {
+        if (mappedSkillFromText) {
+          // The text is interpreted as a skill
+          searchMatch = worker.skills.some(
+            (workerSkill: string) =>
+              workerSkill.toLowerCase() === mappedSkillFromText.toLowerCase() ||
+              workerSkill.toLowerCase().includes(mappedSkillFromText.toLowerCase())
+          );
+        } else {
+          // Fallback to default substring logic for name/skills
+          searchMatch =
+            worker.skills.some((skill: string) =>
+              skill.toLowerCase().includes(workerSearchTerm.toLowerCase())
+            ) ||
+            worker.name.toLowerCase().includes(workerSearchTerm.toLowerCase());
+        }
+      }
 
-      const skillsMatch = workerSelectedSkills.length === 0 ||
-        workerSelectedSkills.some(selectedSkill =>
-          worker.skills.some((workerSkill: string) =>
-            workerSkill.toLowerCase() === selectedSkill.toLowerCase() ||
-            workerSkill.toLowerCase().includes(selectedSkill.toLowerCase())
+      const skillsToCheck = [...workerSelectedSkills];
+      // If search term mapped to a skill, pretend it was also selected as a skill
+      if (mappedSkillFromText && !skillsToCheck.includes(mappedSkillFromText)) {
+        skillsToCheck.push(mappedSkillFromText);
+      }
+
+      const skillsMatch =
+        skillsToCheck.length === 0 ||
+        skillsToCheck.some(selectedSkill =>
+          worker.skills.some(
+            (workerSkill: string) =>
+              workerSkill.toLowerCase() === selectedSkill.toLowerCase() ||
+              workerSkill.toLowerCase().includes(selectedSkill.toLowerCase())
           )
         );
 
@@ -372,26 +442,20 @@ const Index = () => {
         const workerLocStr = (worker.location || "").toLowerCase();
         const searchLocStr = workerLocation.toLowerCase().trim();
 
-        // If search is direct substring match (as fallback)
         locationMatch =
-          workerLocStr.includes(searchLocStr) ||
-          searchLocStr.includes(workerLocStr);
+          workerLocStr.includes(searchLocStr) || searchLocStr.includes(workerLocStr);
 
-        // City-to-country enhancement:
-        if (!locationMatch) {
-          // Is search a country, and worker's city maps to that country?
-          const mappedCountry = cityToCountry[workerLocStr] || '';
-          if (mappedCountry && mappedCountry === searchLocStr) {
-            locationMatch = true;
-          }
+        const mappedCountry = cityToCountry[workerLocStr] || '';
+        if (!locationMatch && mappedCountry && mappedCountry === searchLocStr) {
+          locationMatch = true;
         }
-        // Optional: also handle country search by mapping city synonyms
-        if (!locationMatch) {
-          // Is user searching city, and worker is explicitly in that city?
-          locationMatch = Object.keys(cityToCountry).some(
-            city => 
-              city === searchLocStr && workerLocStr === city
-          );
+        if (
+          !locationMatch &&
+          Object.keys(cityToCountry).some(
+            city => city === searchLocStr && workerLocStr === city
+          )
+        ) {
+          locationMatch = true;
         }
       }
 
