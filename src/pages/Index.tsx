@@ -17,6 +17,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslate } from '@/utils/translate';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { User as UserIcon } from 'lucide-react'; // alias the icon import
+import NavCTAButtons from "@/components/NavCTAButtons"; // NEW
 
 const Index = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -622,7 +623,7 @@ const Index = () => {
                   className="flex items-center gap-1"
                 >
                   <Users className="w-4 h-4" />
-                  {t('Customer')}
+                  {t('Client')}
                 </Button>
                 <Button
                   variant={userType === 'worker' ? 'default' : 'ghost'}
@@ -631,7 +632,7 @@ const Index = () => {
                   className="flex items-center gap-1"
                 >
                   <Briefcase className="w-4 h-4" />
-                  {t('Worker')}
+                  {t('Travailleur')}
                 </Button>
               </div>
               
@@ -664,42 +665,18 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Navigation */}
+      {/* Responsive CTA/navigation bar */}
       <div className="max-w-md mx-auto px-4 py-3">
-        <div className="flex bg-white rounded-lg shadow-sm">
-          <Button
-            variant={currentView === 'browse' ? 'default' : 'ghost'}
-            className="flex-1"
-            onClick={() => setCurrentView('browse')}
-          >
-            {userType === 'customer' ? t('Find Workers') : t('Find Jobs')}
-          </Button>
-          {user && userType === 'customer' && (
-            <Button
-              variant={currentView === 'my-jobs' ? 'default' : 'ghost'}
-              className="flex-1"
-              onClick={handleMyJobsClick}
-            >
-              {t('My Jobs')}
-            </Button>
-          )}
-          <Button
-            variant={currentView === 'matches' ? 'default' : 'ghost'}
-            className="flex-1 flex items-center gap-2"
-            onClick={handleMatchesClick}
-          >
-            <Heart className="w-4 h-4" />
-            {t('Matches')}
-          </Button>
-        </div>
+        <NavCTAButtons
+          userType={userType}
+          currentView={currentView}
+          setCurrentView={setCurrentView}
+          onMatchesClick={handleMatchesClick}
+          onMyJobsClick={handleMyJobsClick}
+          showPostJob={user && userType === "customer" && currentView !== "matches"}
+          onPostJobClick={fetchJobs}
+        />
       </div>
-
-      {/* Post Job Button for Customers */}
-      {user && userType === 'customer' && currentView !== 'matches' && (
-        <div className="max-w-md mx-auto px-4 pb-4">
-          <PostJobModal onJobPosted={fetchJobs} />
-        </div>
-      )}
 
       {/* Content */}
       <div className="max-w-md mx-auto px-4 pb-8">
