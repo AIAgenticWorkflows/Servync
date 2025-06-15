@@ -11,6 +11,7 @@ import { Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from './ImageUpload';
+import { useTranslate } from '@/utils/translate';
 
 interface PostJobModalProps {
   onJobPosted?: () => void;
@@ -31,9 +32,24 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
   });
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const { toast } = useToast();
+  const t = useTranslate();
 
-  const categories = ['Plumbing', 'Electrical', 'Cleaning', 'Handyman', 'Gardening', 'Painting', 'Moving', 'Other'];
-  const urgencyOptions = ['Urgent', 'This week', 'This weekend', 'Flexible'];
+  const categories = [
+    t("Plumbing"),
+    t("Electrical"),
+    t("Cleaning"),
+    t("Handyman"),
+    t("Gardening"),
+    t("Painting"),
+    t("Moving"),
+    t("Other")
+  ];
+  const urgencyOptions = [
+    t("Urgent"),
+    t("This week"),
+    t("This weekend"),
+    t("Flexible")
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,8 +60,8 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
       
       if (!user) {
         toast({
-          title: "Authentication required",
-          description: "Please log in to post a job",
+          title: t("Authentication required"),
+          description: t("Please log in to post a job"),
           variant: "destructive",
         });
         return;
@@ -69,8 +85,8 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
       if (error) throw error;
 
       toast({
-        title: "Success!",
-        description: "Job posted successfully",
+        title: t("Success!"),
+        description: t("Job posted successfully"),
       });
 
       // Reset form
@@ -92,7 +108,7 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -114,43 +130,43 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
       <DialogTrigger asChild>
         <Button className="flex items-center gap-2">
           <Plus className="w-4 h-4" />
-          Post a Job
+          {t("Post a Job")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Post a New Job</DialogTitle>
+          <DialogTitle>{t("Post a New Job")}</DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="title">Job Title</Label>
+            <Label htmlFor="title">{t("Job Title")}</Label>
             <Input
               id="title"
               value={formData.title}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              placeholder="e.g., Fix leaking tap"
+              placeholder={t("e.g., Fix leaking tap")}
               required
             />
           </div>
 
           <div>
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t("Description")}</Label>
             <Textarea
               id="description"
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              placeholder="Describe the work needed in detail..."
+              placeholder={t("Describe the work needed in detail...")}
               rows={3}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Category</Label>
+              <Label>{t("Category")}</Label>
               <Select value={formData.category} onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder={t("Select category")} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map(category => (
@@ -163,7 +179,7 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
             </div>
 
             <div>
-              <Label>Urgency</Label>
+              <Label>{t("Urgency")}</Label>
               <Select value={formData.urgency} onValueChange={(value) => setFormData(prev => ({ ...prev, urgency: value }))}>
                 <SelectTrigger>
                   <SelectValue />
@@ -181,50 +197,50 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="location">Location</Label>
+              <Label htmlFor="location">{t("Location")}</Label>
               <Input
                 id="location"
                 value={formData.location}
                 onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                placeholder="e.g., Quatre Bornes"
+                placeholder={t("e.g., Quatre Bornes")}
               />
             </div>
 
             <div>
-              <Label htmlFor="price">Budget</Label>
+              <Label htmlFor="price">{t("Budget")}</Label>
               <Input
                 id="price"
                 value={formData.price}
                 onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                placeholder="e.g., Rs 800"
+                placeholder={t("e.g., Rs 800")}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="duration">Estimated Duration</Label>
+              <Label htmlFor="duration">{t("Estimated Duration")}</Label>
               <Input
                 id="duration"
                 value={formData.duration}
                 onChange={(e) => setFormData(prev => ({ ...prev, duration: e.target.value }))}
-                placeholder="e.g., 2 hours"
+                placeholder={t("e.g., 2 hours")}
               />
             </div>
 
             <div>
-              <Label htmlFor="dateTime">Preferred Date/Time</Label>
+              <Label htmlFor="dateTime">{t("Preferred Date/Time")}</Label>
               <Input
                 id="dateTime"
                 value={formData.dateTime}
                 onChange={(e) => setFormData(prev => ({ ...prev, dateTime: e.target.value }))}
-                placeholder="e.g., Tomorrow, 2:00 PM"
+                placeholder={t("e.g., Tomorrow, 2:00 PM")}
               />
             </div>
           </div>
 
           <div>
-            <Label>Upload Photos/Videos of the Issue</Label>
+            <Label>{t("Upload Photos/Videos of the Issue")}</Label>
             <ImageUpload
               bucket="job-media"
               folder={`jobs`}
@@ -234,16 +250,16 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
               existingUrls={mediaUrls}
             />
             <p className="text-sm text-gray-500 mt-1">
-              Upload photos or videos to help workers understand the job better
+              {t("Upload photos or videos to help workers understand the job better")}
             </p>
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading || !formData.title || !formData.category}>
-              {loading ? 'Posting...' : 'Post Job'}
+              {loading ? t('Posting...') : t('Post Job')}
             </Button>
           </div>
         </form>
