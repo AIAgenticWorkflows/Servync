@@ -1,0 +1,109 @@
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Users, Star, MapPin, CheckCircle, Clock, Phone, Mail, Heart } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+import { useTranslate } from '@/utils/translate';
+
+export interface WorkerProfileHeaderProps {
+  worker: any;
+  onContact: () => void;
+}
+
+const getSkillColor = (skill: string) => {
+  const colors = {
+    'Plumbing': 'bg-blue-100 text-blue-800',
+    'Electrical': 'bg-yellow-100 text-yellow-800',
+    'Basic Electrical': 'bg-yellow-100 text-yellow-800',
+    'House Cleaning': 'bg-green-100 text-green-800',
+    'Office Cleaning': 'bg-green-100 text-green-800',
+    'Solar Installation': 'bg-orange-100 text-orange-800'
+  };
+  return colors[skill as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+};
+
+const WorkerProfileHeader = ({ worker, onContact }: WorkerProfileHeaderProps) => {
+  const { language } = useLanguage();
+  const t = useTranslate();
+
+  return (
+    <div className="flex flex-col md:flex-row gap-6">
+      <div className="flex flex-col items-center md:items-start">
+        <div className="relative mb-4">
+          <Avatar className="w-32 h-32">
+            <AvatarImage src={worker.avatar} alt={worker.name} />
+            <AvatarFallback>{worker.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+          </Avatar>
+          {worker.verified && (
+            <CheckCircle className="absolute -bottom-2 -right-2 w-8 h-8 text-green-500 bg-white rounded-full p-1" />
+          )}
+        </div>
+        <Badge variant="secondary" className="mb-2">
+          <Users className="w-3 h-3 mr-1" />
+          {worker.completedJobs} {t('jobs completed')}
+        </Badge>
+      </div>
+
+      <div className="flex-1">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-4">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">{worker.name}</h1>
+            <div className="flex items-center gap-4 mb-3">
+              <div className="flex items-center gap-1">
+                <Star className="w-5 h-5 text-yellow-500 fill-current" />
+                <span className="font-semibold">{worker.rating}</span>
+                <span className="text-gray-600">({worker.reviews?.length || 0} {t('Reviews')})</span>
+              </div>
+              <div className="flex items-center gap-1 text-gray-600">
+                <MapPin className="w-4 h-4" />
+                <span>{worker.location}</span>
+              </div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-3xl font-bold text-blue-600 mb-2">
+              {t.tHourlyRate(worker.hourlyRate)}
+            </div>
+            <div className="flex items-center gap-1 text-sm text-gray-600">
+              <Clock className="w-4 h-4" />
+              {t.tResponseTime(worker.responseTime)}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-4">
+          {worker.skills.map((skill: string, index: number) => (
+            <Badge key={index} className={getSkillColor(skill)}>
+              {t(skill)}
+            </Badge>
+          ))}
+        </div>
+
+        <p className="text-gray-700 mb-6">
+          {worker.description[language]}
+        </p>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button 
+            onClick={onContact}
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
+          >
+            <Heart className="w-4 h-4" />
+            {t('Send Request')}
+          </Button>
+          <Button variant="outline" className="flex items-center gap-2">
+            <Phone className="w-4 h-4" />
+            {t('Call')}
+          </Button>
+          <Button variant="outline" className="flex items-center gap-2">
+            <Mail className="w-4 h-4" />
+            {t('Message')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default WorkerProfileHeader;
