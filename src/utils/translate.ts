@@ -87,7 +87,30 @@ const translations = {
     "Basic Electrical": "Basic Electrical",
     "Electrical": "Electrical",
     "House Cleaning": "House Cleaning",
-    "Office Cleaning": "Office Cleaning"
+    "Office Cleaning": "Office Cleaning",
+    "/hr": "/hr",
+    "Rs": "Rs",
+    // Days of the week
+    "Monday": "Monday",
+    "Tuesday": "Tuesday",
+    "Wednesday": "Wednesday",
+    "Thursday": "Thursday",
+    "Friday": "Friday",
+    "Saturday": "Saturday",
+    "Sunday": "Sunday",
+    // Time periods
+    "AM": "AM",
+    "PM": "PM",
+    // Dynamic ranges
+    "{from} - {to}": "{from} - {to}",
+    // Worker profile details
+    "Licensed Plumber": "Licensed Plumber",
+    "Water Safety Certified": "Water Safety Certified",
+    "Certified Cleaning Professional": "Certified Cleaning Professional",
+    "Eco-Friendly Products Trained": "Eco-Friendly Products Trained",
+    // Format for hourly rate (e.g. Rs 400/hr)
+    "{currency} {amount}{per}": "{currency} {amount}{per}",
+    // Add anything else as needed
   },
   "fr": {
     "Find Workers": "Trouver des intervenants",
@@ -174,12 +197,84 @@ const translations = {
     "Basic Electrical": "Électricité de base",
     "Electrical": "Électricité",
     "House Cleaning": "Ménage de maison",
-    "Office Cleaning": "Nettoyage de bureau"
+    "Office Cleaning": "Nettoyage de bureau",
+    "/hr": "/h",
+    "Rs": "Rs", // local currency stays same
+    // Days of the week
+    "Monday": "Lundi",
+    "Tuesday": "Mardi",
+    "Wednesday": "Mercredi",
+    "Thursday": "Jeudi",
+    "Friday": "Vendredi",
+    "Saturday": "Samedi",
+    "Sunday": "Dimanche",
+    // Time periods
+    "AM": "08h00", // In French, AM/PM is rare. We'll use 24h time or keep AM/PM for now.
+    "PM": "18h00",
+    // Dynamic ranges
+    "{from} - {to}": "{from} - {to}",
+    // Worker profile details
+    "Licensed Plumber": "Plombier agréé",
+    "Water Safety Certified": "Certifié sécurité de l'eau",
+    "Certified Cleaning Professional": "Professionnel du nettoyage certifié",
+    "Eco-Friendly Products Trained": "Formé aux produits écologiques",
+    // Format for hourly rate (e.g. Rs 400/hr)
+    "{currency} {amount}{per}": "{currency} {amount}{per}",
   }
 };
+
+// Format function for dynamic translation, similar to i18n
+function format(str: string, values: Record<string, string | number>) {
+  return str.replace(/\{(\w+)\}/g, (_, k) => (values[k] !== undefined ? String(values[k]) : `{${k}}`));
+}
 
 // Hook to translate a string key
 export function useTranslate() {
   const { language } = useLanguage();
-  return (englishKey: string) => translations[language][englishKey] ?? englishKey;
+  const dict = translations[language];
+
+  function t(englishKey: string, values?: Record<string, string | number>) {
+    let raw = dict?.[englishKey] ?? englishKey;
+    if (values) {
+      return format(raw, values);
+    }
+    return raw;
+  }
+
+  // Convenience function for dynamic hourly rate (Rs 400/hr)
+  function tHourlyRate(rate: string) {
+    // assume rate format: "Rs 400/hr"
+    const match = rate.match(/(Rs)\s*(\d+)(\/hr)?/i);
+    if (match) {
+      return t("{currency} {amount}{per}", {
+        currency: t(match[1]),
+        amount: match[2],
+        per: match[3] ? t("/hr") : "",
+      });
+    }
+    return rate;
+  }
+
+  // Translate schedule format, e.g. "Monday - Saturday: 8:00 AM - 6:00 PM"
+  // Returns translation if possible, otherwise original string
+  function tSchedule(schedule: string) {
+    // "Monday - Saturday: 8:00 AM - 6:00 PM"
+    const regex = /^([A-Za-z]+)\s*-\s*([A-Za-z]+):\s*(\d{1,2}[:.]\d{2})\s*([AP]M)\s*-\s*(\d{1,2}[:.]\d{2})\s*([AP]M)$/;
+    const match = schedule.match(regex);
+    if (match) {
+      const [, fromDay, toDay, fromHour, fromPeriod, toHour, toPeriod] = match;
+      // e.g. "Lundi - Samedi : 8h00 - 18h00"
+      return (
+        t("{from} - {to}", { from: t(fromDay), to: t(toDay) }) +
+        " : " +
+        `${fromHour} ${t(fromPeriod)} - ${toHour} ${t(toPeriod)}`
+      );
+    }
+    return schedule;
+  }
+
+  return Object.assign(t, {
+    tHourlyRate,
+    tSchedule,
+  });
 }

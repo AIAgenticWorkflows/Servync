@@ -267,7 +267,10 @@ const WorkerProfile = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-blue-600 mb-2">{worker.hourlyRate}</div>
+                    <div className="text-3xl font-bold text-blue-600 mb-2">
+                      {/* 🌏 Translated rate */}
+                      {t.tHourlyRate(worker.hourlyRate)}
+                    </div>
                     <div className="flex items-center gap-1 text-sm text-gray-600">
                       <Clock className="w-4 h-4" />
                       {t(worker.responseTime)}
@@ -379,9 +382,8 @@ const WorkerProfile = () => {
                     <Clock className="w-4 h-4 text-gray-600" />
                     <span className="text-sm text-gray-600">{t('Hours:')}</span>
                     <span>
-                      {t(worker.workingHours) !== worker.workingHours
-                        ? t(worker.workingHours)
-                        : worker.workingHours}
+                      {/* 🌏 Translate working hours/schedule */}
+                      {t.tSchedule(worker.workingHours)}
                     </span>
                   </div>
                   <div className="mt-4">
