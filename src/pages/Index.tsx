@@ -13,6 +13,8 @@ import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { useToast } from '@/hooks/use-toast';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useTranslate } from '@/utils/translate';
 
 const Index = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -29,6 +31,7 @@ const Index = () => {
   const [workerLocation, setWorkerLocation] = useState(""); // state for location filter
   const [showProfileModal, setShowProfileModal] = useState(false);
   const { toast } = useToast();
+  const t = useTranslate();
 
   useEffect(() => {
     // Set up auth state listener
@@ -252,8 +255,11 @@ const Index = () => {
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-md mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-gray-900">Servync</h1>
+            <h1 className="text-xl font-bold text-gray-900">{t('Servync')}</h1>
             <div className="flex items-center gap-3">
+              {/* Language Switcher */}
+              <LanguageSwitcher />
+
               {/* User Type Toggle - Always visible */}
               <div className="flex bg-gray-100 rounded-lg p-1">
                 <Button
@@ -263,7 +269,7 @@ const Index = () => {
                   className="flex items-center gap-1"
                 >
                   <Users className="w-4 h-4" />
-                  Customer
+                  {t('Customer')}
                 </Button>
                 <Button
                   variant={userType === 'worker' ? 'default' : 'ghost'}
@@ -272,7 +278,7 @@ const Index = () => {
                   className="flex items-center gap-1"
                 >
                   <Briefcase className="w-4 h-4" />
-                  Worker
+                  {t('Worker')}
                 </Button>
               </div>
               
@@ -286,7 +292,7 @@ const Index = () => {
                     className="flex items-center gap-1"
                   >
                     <Users className="w-4 h-4" />
-                    Update Profile
+                    {t('Update Profile')}
                   </Button>
                   <WorkerProfileEditModal
                     userId={user.id}
@@ -303,6 +309,7 @@ const Index = () => {
                   size="sm"
                   onClick={handleLogout}
                   className="p-2"
+                  title={t("Logout")}
                 >
                   <LogOut className="w-4 h-4" />
                 </Button>
@@ -311,7 +318,7 @@ const Index = () => {
                   onClick={() => window.location.href = '/auth'}
                   size="sm"
                 >
-                  Login
+                  {t('Login')}
                 </Button>
               )}
             </div>
@@ -327,7 +334,7 @@ const Index = () => {
             className="flex-1"
             onClick={() => setCurrentView('browse')}
           >
-            {userType === 'customer' ? 'Find Workers' : 'Find Jobs'}
+            {userType === 'customer' ? t('Find Workers') : t('Find Jobs')}
           </Button>
           {user && userType === 'customer' && (
             <Button
@@ -335,7 +342,7 @@ const Index = () => {
               className="flex-1"
               onClick={handleMyJobsClick}
             >
-              My Jobs
+              {t('My Jobs')}
             </Button>
           )}
           <Button
@@ -344,7 +351,7 @@ const Index = () => {
             onClick={handleMatchesClick}
           >
             <Heart className="w-4 h-4" />
-            Matches
+            {t('Matches')}
           </Button>
         </div>
       </div>
@@ -381,8 +388,8 @@ const Index = () => {
             <div className="text-center py-2">
               <p className="text-gray-600">
                 {userType === 'customer' 
-                  ? 'Swipe right to request a worker' 
-                  : 'Swipe right to accept a job'
+                  ? t('Swipe right to request a worker') 
+                  : t('Swipe right to accept a job')
                 }
               </p>
             </div>
@@ -399,9 +406,9 @@ const Index = () => {
                   ))
                 ) : (
                   <Card className="p-8 text-center">
-                    <p className="text-gray-600">No workers match your search</p>
+                    <p className="text-gray-600">{t('No workers match your search')}</p>
                     <p className="text-sm text-gray-500 mt-2">
-                      Try adjusting your search terms or clearing filters
+                      {t('Try adjusting your search terms or clearing filters')}
                     </p>
                   </Card>
                 )}
@@ -429,9 +436,9 @@ const Index = () => {
                   ))
                 ) : (
                   <Card className="p-8 text-center">
-                    <p className="text-gray-600">No jobs match your preferences</p>
+                    <p className="text-gray-600">{t('No jobs match your preferences')}</p>
                     <p className="text-sm text-gray-500 mt-2">
-                      Try adjusting your job preferences above
+                      {t('Try adjusting your job preferences above')}
                     </p>
                   </Card>
                 )}
@@ -441,7 +448,7 @@ const Index = () => {
         ) : currentView === 'my-jobs' ? (
           user ? (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">My Posted Jobs</h3>
+              <h3 className="text-lg font-semibold">{t('My Jobs')}</h3>
               {realJobs
                 .filter(job => job.customer_id === user.id)
                 .map((job) => (
@@ -465,12 +472,12 @@ const Index = () => {
             </div>
           ) : (
             <Card className="p-8 text-center">
-              <h3 className="text-lg font-semibold mb-4">Login Required</h3>
+              <h3 className="text-lg font-semibold mb-4">{t('Login Required')}</h3>
               <p className="text-gray-600 mb-4">
-                Please log in to view your posted jobs.
+                {t('Please log in to view your posted jobs.')}
               </p>
               <Button onClick={() => window.location.href = '/auth'}>
-                Go to Login
+                {t('Go to Login')}
               </Button>
             </Card>
           )
@@ -479,12 +486,12 @@ const Index = () => {
             <MatchesDashboard userType={userType} />
           ) : (
             <Card className="p-8 text-center">
-              <h3 className="text-lg font-semibold mb-4">Login Required</h3>
+              <h3 className="text-lg font-semibold mb-4">{t('Login Required')}</h3>
               <p className="text-gray-600 mb-4">
-                Please log in to view your matches and connect with {userType === 'customer' ? 'workers' : 'customers'}.
+                {t('Please log in to view your matches and connect with workers.')}
               </p>
               <Button onClick={() => window.location.href = '/auth'}>
-                Go to Login
+                {t('Go to Login')}
               </Button>
             </Card>
           )
