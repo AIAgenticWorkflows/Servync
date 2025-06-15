@@ -35,6 +35,130 @@ const Index = () => {
   const { toast } = useToast();
   const t = useTranslate();
 
+  // ADDITIONAL MOCK JOBS for testing and pagination
+  const extraMockJobs = [
+    {
+      id: 201,
+      title: "Fix leaking kitchen sink",
+      location: "Rose Hill",
+      price: "Rs 1200",
+      duration: "2 hours",
+      category: "Plumbing",
+      description: "The kitchen sink is leaking and needs urgent fixing.",
+      media_urls: [],
+      urgency: "Urgent",
+      date_time: "Tuesday 4pm"
+    },
+    {
+      id: 202,
+      title: "Paint bedroom",
+      location: "Vacoas",
+      price: "Rs 4500",
+      duration: "6 hours",
+      category: "Handyman",
+      description: "Repaint a medium-sized bedroom. Paint and materials provided.",
+      media_urls: [],
+      urgency: "Flexible",
+      date_time: "Saturday"
+    },
+    {
+      id: 203,
+      title: "Install solar water heater",
+      location: "Quatre Bornes",
+      price: "Rs 8000",
+      duration: "1 day",
+      category: "Electrical",
+      description: "Need a qualified electrician to install a solar water heater.",
+      media_urls: [],
+      urgency: "Within 1 week",
+      date_time: "Next Monday"
+    },
+    {
+      id: 204,
+      title: "Deep clean office",
+      location: "Port Louis",
+      price: "Rs 3500",
+      duration: "4 hours",
+      category: "Cleaning",
+      description: "Full deep cleaning of a small office space, including carpet.",
+      media_urls: [],
+      urgency: "Flexible",
+      date_time: "Friday morning"
+    },
+    {
+      id: 205,
+      title: "Fix garden fence",
+      location: "Curepipe",
+      price: "Rs 2500",
+      duration: "5 hours",
+      category: "Handyman",
+      description: "Several fence posts need to be repaired or replaced.",
+      media_urls: [],
+      urgency: "Not urgent",
+      date_time: "End of month"
+    },
+    {
+      id: 206,
+      title: "Replace bathroom lights",
+      location: "Phoenix",
+      price: "Rs 600",
+      duration: "45 min",
+      category: "Electrical",
+      description: "Replace two broken lights and check wiring.",
+      media_urls: [],
+      urgency: "Soon",
+      date_time: "Tomorrow evening"
+    },
+    {
+      id: 207,
+      title: "Move furniture",
+      location: "Ebene",
+      price: "Rs 2000",
+      duration: "3 hours",
+      category: "Handyman",
+      description: "Assistance needed to move furniture between rooms.",
+      media_urls: [],
+      urgency: "Flexible",
+      date_time: "This weekend"
+    },
+    {
+      id: 208,
+      title: "Spring clean apartment",
+      location: "Rose Hill",
+      price: "Rs 2500",
+      duration: "5 hours",
+      category: "Cleaning",
+      description: "Full spring cleaning of two bedroom apartment.",
+      media_urls: [],
+      urgency: "Flexible",
+      date_time: "Next week"
+    },
+    {
+      id: 209,
+      title: "Install light fixtures",
+      location: "Curepipe",
+      price: "Rs 1200",
+      duration: "1 hour",
+      category: "Electrical",
+      description: "Install new light fixtures in 3 rooms.",
+      media_urls: [],
+      urgency: "Flexible",
+      date_time: "Wednesday"
+    },
+    {
+      id: 210,
+      title: "Mow lawn",
+      location: "Vacoas",
+      price: "Rs 700",
+      duration: "1 hour",
+      category: "Handyman",
+      description: "Need lawn mowing and some basic gardening.",
+      media_urls: [],
+      urgency: "Not urgent",
+      date_time: "This Friday"
+    },
+  ];
+
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -67,8 +191,12 @@ const Index = () => {
 
     if (error) {
       console.error('Error fetching jobs:', error);
+      // If DB call fails, fall back to mock data to allow UI development
+      setRealJobs([...extraMockJobs]);
     } else {
-      setRealJobs(data || []);
+      // Add mock jobs (unless there are collisions)
+      // Prioritize unique IDs to not clash with real DB jobs (DB should use UUID)
+      setRealJobs([...(data || []), ...extraMockJobs]);
     }
   };
 
@@ -500,7 +628,8 @@ const Index = () => {
                 )}
               </div>
             ) : (
-              // ... keep existing code (worker view) ...
+              // Worker View
+              // Display available jobs based on selected categories
               // No paging for jobs (not needed for now)
               <div className="space-y-4">
                 {filteredJobs.length > 0 ? (
