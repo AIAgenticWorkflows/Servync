@@ -87,15 +87,7 @@ const translations = {
     "Basic Electrical": "Basic Electrical",
     "Electrical": "Electrical",
     "House Cleaning": "House Cleaning",
-    "Office Cleaning": "Office Cleaning",
-    "Solar Installation": "Solar Installation",
-    "Installation solaire": "Solar Installation",
-    "Gardening": "Gardening",
-    "Painting": "Painting",
-    "Moving": "Moving",
-    "Carpentry": "Carpentry",
-    "HVAC": "HVAC",
-    "Handyman": "Handyman"
+    "Office Cleaning": "Office Cleaning"
   },
   "fr": {
     "Find Workers": "Trouver des intervenants",
@@ -148,7 +140,6 @@ const translations = {
     "Moving": "Déménagement",
     "Carpentry": "Menuiserie",
     "Solar Installation": "Installation solaire",
-    "Installation solaire": "Installation solaire",
     "HVAC": "CVC",
     "Handyman": "Bricoleur",
     "Cleaning": "Nettoyage",
@@ -183,15 +174,7 @@ const translations = {
     "Basic Electrical": "Électricité de base",
     "Electrical": "Électricité",
     "House Cleaning": "Ménage de maison",
-    "Office Cleaning": "Nettoyage de bureau",
-    "Solar Installation": "Installation solaire",
-    "Installation solaire": "Installation solaire",
-    "Gardening": "Jardinage",
-    "Painting": "Peinture",
-    "Moving": "Déménagement",
-    "Carpentry": "Menuiserie",
-    "HVAC": "CVC",
-    "Handyman": "Bricoleur"
+    "Office Cleaning": "Nettoyage de bureau"
   }
 };
 
