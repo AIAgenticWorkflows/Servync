@@ -27,7 +27,7 @@ interface WorkerCardProps {
   onSwipe?: (direction: 'left' | 'right', workerId: number) => void;
 }
 
-const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
+const WorkerCard = ({ worker, onSwipe }: any) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -207,16 +207,21 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
 
         {/* Skills */}
         <div className="flex flex-wrap gap-2 mb-3">
-          {worker.skills.map((skill, index) => (
-            <Badge key={index} className={getSkillColor(skill)}>
-              {skill}
+          {worker.skills && worker.skills.map((skill: string, i: number) => (
+            <Badge key={i} variant="outline" className="text-xs">
+              {t(skill)}
             </Badge>
           ))}
         </div>
 
         {/* Last Job */}
         <div className="text-sm text-gray-600 mb-2">
-          <strong>{t("Last job:")}</strong> {worker.lastJob}
+          {worker.lastJob && (
+            <>
+              <span className="font-medium">{t('Last job:')}</span>{' '}
+              {t(worker.lastJob)}
+            </>
+          )}
         </div>
 
         {isExpanded && (

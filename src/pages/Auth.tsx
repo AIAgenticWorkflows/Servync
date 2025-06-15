@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { User } from '@supabase/supabase-js';
 import { ArrowLeft, Users, Briefcase } from 'lucide-react';
 import AvatarUpload from '@/components/AvatarUpload';
+import { useTranslate } from '@/utils/translate';
 
 const Auth = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -20,6 +21,7 @@ const Auth = () => {
   const [fullName, setFullName] = useState('');
   const [userType, setUserType] = useState<'customer' | 'worker'>('customer');
   const { toast } = useToast();
+  const t = useTranslate();
 
   useEffect(() => {
     // Check if user is already logged in
@@ -151,7 +153,7 @@ const Auth = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 flex items-center justify-center">
         <Card className="p-8 text-center max-w-md">
-          <h2 className="text-2xl font-bold mb-4">Welcome to Servync!</h2>
+          <h2 className="text-2xl font-bold mb-4">{t('Welcome to Servync!')}</h2>
           {profile && (
             <div className="mb-4">
               <AvatarUpload
@@ -160,11 +162,11 @@ const Auth = () => {
                 onAvatarUpdate={handleAvatarUpdate}
                 size="lg"
               />
-              <p className="mt-2 text-gray-600">Upload your profile picture</p>
+              <p className="mt-2 text-gray-600">{t("Upload your profile picture")}</p>
             </div>
           )}
-          <p className="text-gray-600 mb-4">You are now logged in.</p>
-          <p className="text-sm text-gray-500">Redirecting you to the app...</p>
+          <p className="text-gray-600 mb-4">{t("You are now logged in.")}</p>
+          <p className="text-sm text-gray-500">{t("Redirecting you to the app...")}</p>
         </Card>
       </div>
     );
@@ -184,7 +186,7 @@ const Auth = () => {
             >
               <ArrowLeft className="w-4 h-4" />
             </Button>
-            <h1 className="text-xl font-bold text-gray-900">Servync</h1>
+            <h1 className="text-xl font-bold text-gray-900">{t("Servync")}</h1>
           </div>
         </div>
       </div>
@@ -192,13 +194,13 @@ const Auth = () => {
       <div className="max-w-md mx-auto px-4 py-8">
         <Card className="p-6">
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold mb-2">Join Servync</h2>
-            <p className="text-gray-600">Connect with trusted local services</p>
+            <h2 className="text-2xl font-bold mb-2">{t("Join Servync")}</h2>
+            <p className="text-gray-600">{t("Connect with trusted local services")}</p>
           </div>
 
           {/* User Type Selection */}
           <div className="mb-6">
-            <Label>I am a:</Label>
+            <Label>{t("I am a:")}</Label>
             <div className="flex gap-2 mt-2">
               <Badge
                 variant={userType === 'customer' ? "default" : "outline"}
@@ -206,7 +208,7 @@ const Auth = () => {
                 onClick={() => setUserType('customer')}
               >
                 <Users className="w-4 h-4" />
-                Customer
+                {t("Customer")}
               </Badge>
               <Badge
                 variant={userType === 'worker' ? "default" : "outline"}
@@ -214,7 +216,7 @@ const Auth = () => {
                 onClick={() => setUserType('worker')}
               >
                 <Briefcase className="w-4 h-4" />
-                Worker
+                {t("Worker")}
               </Badge>
             </div>
           </div>
@@ -233,7 +235,7 @@ const Auth = () => {
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
               </svg>
-              Continue with Google
+              {t('Continue with Google')}
             </Button>
             
             <Button
@@ -245,7 +247,7 @@ const Auth = () => {
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
               </svg>
-              Continue with Facebook
+              {t('Continue with Facebook')}
             </Button>
           </div>
 
@@ -254,42 +256,42 @@ const Auth = () => {
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-muted-foreground">Or continue with email</span>
+              <span className="bg-white px-2 text-muted-foreground">{t("Or continue with email")}</span>
             </div>
           </div>
 
           <Tabs defaultValue="signin" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">Sign In</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsTrigger value="signin">{t("Sign In")}</TabsTrigger>
+              <TabsTrigger value="signup">{t("Sign Up")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signin">
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div>
-                  <Label htmlFor="signin-email">Email</Label>
+                  <Label htmlFor="signin-email">{t("Email")}</Label>
                   <Input
                     id="signin-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="Enter your email"
+                    placeholder={t("Enter your email")}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="signin-password">Password</Label>
+                  <Label htmlFor="signin-password">{t("Password")}</Label>
                   <Input
                     id="signin-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    placeholder="Enter your password"
+                    placeholder={t("Enter your password")}
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? 'Signing in...' : 'Sign In'}
+                  {loading ? t('Signing in...') : t('Sign In')}
                 </Button>
               </form>
             </TabsContent>
@@ -297,40 +299,40 @@ const Auth = () => {
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div>
-                  <Label htmlFor="fullname">Full Name</Label>
+                  <Label htmlFor="fullname">{t("Full Name")}</Label>
                   <Input
                     id="fullname"
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     required
-                    placeholder="Enter your full name"
+                    placeholder={t("Enter your full name")}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">{t("Email")}</Label>
                   <Input
                     id="signup-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="Enter your email"
+                    placeholder={t("Enter your email")}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="signup-password">Password</Label>
+                  <Label htmlFor="signup-password">{t("Password")}</Label>
                   <Input
                     id="signup-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    placeholder="Create a password"
+                    placeholder={t("Create a password")}
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? 'Creating account...' : 'Sign Up'}
+                  {loading ? t('Creating account...') : t('Sign Up')}
                 </Button>
               </form>
             </TabsContent>
