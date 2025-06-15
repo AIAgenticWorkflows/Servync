@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import ServiceCard from '@/components/ServiceCard';
 import WorkerCard from '@/components/WorkerCard';
 import JobPreferences from '@/components/JobPreferences';
+import WorkerSearch from '@/components/WorkerSearch';
 import MatchesDashboard from '@/components/MatchesDashboard';
 import PostJobModal from '@/components/PostJobModal';
 import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
@@ -19,6 +19,8 @@ const Index = () => {
   const [userType, setUserType] = useState<'customer' | 'worker'>('customer');
   const [currentView, setCurrentView] = useState<'browse' | 'matches' | 'my-jobs'>('browse');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['Plumbing', 'Electrical', 'Cleaning', 'Handyman']);
+  const [workerSearchTerm, setWorkerSearchTerm] = useState('');
+  const [workerSelectedSkills, setWorkerSelectedSkills] = useState<string[]>([]);
   const [swipedJobs, setSwipedJobs] = useState<number[]>([]);
   const [swipedWorkers, setSwipedWorkers] = useState<number[]>([]);
   const [realJobs, setRealJobs] = useState<any[]>([]);
@@ -147,11 +149,43 @@ const Index = () => {
     }
   ];
 
+  const handleWorkerSearch = (searchTerm: string, selectedSkills: string[]) => {
+    setWorkerSearchTerm(searchTerm);
+    setWorkerSelectedSkills(selectedSkills);
+  };
+
+  // Filter workers based on search criteria
+  const filterWorkers = (workers: any[]) => {
+    return workers.filter(worker => {
+      // If no search criteria, show all workers
+      if (!workerSearchTerm && workerSelectedSkills.length === 0) {
+        return true;
+      }
+
+      // Check if search term matches worker skills or name
+      const searchMatch = !workerSearchTerm || 
+        worker.skills.some((skill: string) => 
+          skill.toLowerCase().includes(workerSearchTerm.toLowerCase())
+        ) ||
+        worker.name.toLowerCase().includes(workerSearchTerm.toLowerCase());
+
+      // Check if selected skills match worker skills
+      const skillsMatch = workerSelectedSkills.length === 0 ||
+        workerSelectedSkills.some(selectedSkill =>
+          worker.skills.some((workerSkill: string) =>
+            workerSkill.toLowerCase().includes(selectedSkill.toLowerCase())
+          )
+        );
+
+      return searchMatch && skillsMatch;
+    });
+  };
+
   const filteredJobs = realJobs.filter(job => 
     selectedCategories.includes(job.category) && !swipedJobs.includes(job.id)
   );
 
-  const availableWorkers = mockWorkers.filter(worker => !swipedWorkers.includes(worker.id));
+  const availableWorkers = filterWorkers(mockWorkers.filter(worker => !swipedWorkers.includes(worker.id)));
 
   const handleJobSwipe = (direction: 'left' | 'right', jobId: number) => {
     setSwipedJobs(prev => [...prev, jobId]);
@@ -266,6 +300,11 @@ const Index = () => {
       <div className="max-w-md mx-auto px-4 pb-8">
         {currentView === 'browse' ? (
           <div className="space-y-4">
+            {/* Worker Search for Customers */}
+            {userType === 'customer' && (
+              <WorkerSearch onSearchChange={handleWorkerSearch} />
+            )}
+
             {/* Job Preferences for Workers */}
             {userType === 'worker' && (
               <JobPreferences
@@ -285,13 +324,22 @@ const Index = () => {
             
             {userType === 'customer' ? (
               <div className="space-y-4">
-                {availableWorkers.map((worker) => (
-                  <WorkerCard 
-                    key={worker.id} 
-                    worker={worker} 
-                    onSwipe={handleWorkerSwipe}
-                  />
-                ))}
+                {availableWorkers.length > 0 ? (
+                  availableWorkers.map((worker) => (
+                    <WorkerCard 
+                      key={worker.id} 
+                      worker={worker} 
+                      onSwipe={handleWorkerSwipe}
+                    />
+                  ))
+                ) : (
+                  <Card className="p-8 text-center">
+                    <p className="text-gray-600">No workers match your search</p>
+                    <p className="text-sm text-gray-500 mt-2">
+                      Try adjusting your search terms or clearing filters
+                    </p>
+                  </Card>
+                )}
               </div>
             ) : (
               <div className="space-y-4">
