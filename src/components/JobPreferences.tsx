@@ -1,10 +1,11 @@
+
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Settings } from 'lucide-react';
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
 import LocationSearchInput from "./LocationSearchInput";
+import { useTranslate } from '@/utils/translate';
 
 interface JobPreferencesProps {
   selectedCategories: string[];
@@ -34,10 +35,7 @@ const JobPreferences = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [categoryInput, setCategoryInput] = useState("");
   const [filteredCategories, setFilteredCategories] = useState(CATEGORIES);
-
-  // For location search, you may store your public Mapbox token here for development.
-  // You can make this a prop or fetch from env/secrets as preferred.
-  const mapboxToken = ""; // <-- Insert your Mapbox public token here.
+  const t = useTranslate();
 
   useEffect(() => {
     if (categoryInput.length === 0) {
@@ -45,11 +43,11 @@ const JobPreferences = ({
     } else {
       setFilteredCategories(
         CATEGORIES.filter((cat) =>
-          cat.toLowerCase().includes(categoryInput.toLowerCase())
+          t(cat).toLowerCase().includes(categoryInput.toLowerCase())
         )
       );
     }
-  }, [categoryInput]);
+  }, [categoryInput, t]);
 
   const toggleCategory = (category: string) => {
     if (selectedCategories.includes(category)) {
@@ -68,7 +66,7 @@ const JobPreferences = ({
       >
         <div className="flex items-center gap-2">
           <Settings className="w-4 h-4" />
-          <span>Job Preferences</span>
+          <span>{t("Job Preferences")}</span>
         </div>
         <span>{isExpanded ? "−" : "+"}</span>
       </Button>
@@ -78,12 +76,12 @@ const JobPreferences = ({
           {/* Job category (searchable) */}
           <div>
             <label className="block text-sm text-gray-700 mb-1 font-medium">
-              Job Types
+              {t("Job Types")}
             </label>
             <div className="mb-2">
               <input
                 className="border rounded px-3 py-2 w-full text-sm focus:outline-none"
-                placeholder="Type to search or add job types..."
+                placeholder={t("Type to search or add job types...")}
                 value={categoryInput}
                 onChange={e => setCategoryInput(e.target.value)}
               />
@@ -93,15 +91,15 @@ const JobPreferences = ({
                 <Badge
                   key={category}
                   variant={selectedCategories.includes(category) ? "default" : "outline"}
-                  className="cursor-pointer"
+                  className={`cursor-pointer ${selectedCategories.includes(category) ? "bg-blue-100 text-blue-800" : ""}`}
                   onClick={() => toggleCategory(category)}
                 >
-                  {category}
+                  {t(category)}
                 </Badge>
               ))}
               {categoryInput &&
                 !CATEGORIES.some(
-                  cat => cat.toLowerCase() === categoryInput.toLowerCase()
+                  cat => t(cat).toLowerCase() === categoryInput.toLowerCase()
                 ) && (
                   <Badge
                     variant={selectedCategories.includes(categoryInput) ? "default" : "outline"}
@@ -117,7 +115,7 @@ const JobPreferences = ({
           {/* Location search */}
           <div>
             <label className="block text-sm text-gray-700 mb-1 font-medium">
-              Location
+              {t("Location")}
             </label>
             <LocationSearchInput
               value={location ?? ""}

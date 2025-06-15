@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { MapPin } from "lucide-react";
+import { useTranslate } from "@/utils/translate"; // ADDED
 
 interface Suggestion {
   display_name: string;
@@ -23,6 +24,7 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
   const [loading, setLoading] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const t = useTranslate(); // ADDED
 
   useEffect(() => {
     setQuery(value);
@@ -38,14 +40,13 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
 
     const fetchSuggestions = async () => {
       try {
-        // Nominatim free endpoint
         const endpoint = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
           query
         )}&format=json&addressdetails=1&limit=8`;
         const res = await fetch(endpoint, {
           headers: {
             "Accept-Language": "en",
-            "User-Agent": "ServyncApp/1.0 (test@servync.com)", // polite, may help avoid rate limiting
+            "User-Agent": "ServyncApp/1.0 (test@servync.com)",
           },
         });
         const data = await res.json();
@@ -62,7 +63,6 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
     return () => clearTimeout(debounce);
   }, [query]);
 
-  // Close dropdown when outside clicked
   useEffect(() => {
     function onClick(e: MouseEvent) {
       if (
@@ -85,7 +85,7 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
         <Input
           value={query}
           type="text"
-          placeholder="Enter location"
+          placeholder={t("Enter location")}
           className="pl-2"
           onChange={e => {
             setQuery(e.target.value);
@@ -115,7 +115,16 @@ const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
         </div>
       )}
       <div className="text-xs text-gray-400 mt-2">
-        Location powered by <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" className="underline text-blue-600">OpenStreetMap</a>.
+        {t("Location powered by")}{" "}
+        <a
+          href="https://www.openstreetmap.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline text-blue-600"
+        >
+          OpenStreetMap
+        </a>
+        .
       </div>
     </div>
   );
