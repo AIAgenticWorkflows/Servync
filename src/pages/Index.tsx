@@ -326,6 +326,21 @@ const Index = () => {
       lastJob: "Catered birthday event - 1 week ago",
       verified: false,
       responseTime: "Usually responds within 45 min"
+    },
+    // --- NEW MOVING WORKER BELOW ---
+    {
+      id: 7,
+      name: "Samuel Mover",
+      rating: 4.5,
+      completedJobs: 62,
+      skills: ["Moving", "Handyman"],
+      location: "Ebene",
+      distance: "2.4 km",
+      hourlyRate: "Rs 350/hr",
+      avatar: "https://images.unsplash.com/photo-1454023492550-5696f8ff10e1?w=200&h=200&fit=crop&crop=face",
+      lastJob: "Helped move an office - 3 days ago",
+      verified: true,
+      responseTime: "Usually responds within 1 hour"
     }
     // Add more as needed...
   ];
