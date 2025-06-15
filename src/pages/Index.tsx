@@ -400,8 +400,10 @@ const Index = () => {
   };
 
   // Filtering jobs uses English keys (selectedCategories -> job.category)
+  // Show all jobs if no categories are selected
   const filteredJobs = realJobs.filter(job =>
-    selectedCategories.includes(job.category) && !swipedJobs.includes(job.id)
+    (selectedCategories.length === 0 || selectedCategories.includes(job.category)) &&
+    !swipedJobs.includes(job.id)
   );
 
   const availableWorkers = filterWorkers(mockWorkers.filter(worker => !swipedWorkers.includes(worker.id)));
