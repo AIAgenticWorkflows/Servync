@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -271,7 +270,7 @@ const WorkerProfile = () => {
                     <div className="text-3xl font-bold text-blue-600 mb-2">{worker.hourlyRate}</div>
                     <div className="flex items-center gap-1 text-sm text-gray-600">
                       <Clock className="w-4 h-4" />
-                      {worker.responseTime}
+                      {t(worker.responseTime)}
                     </div>
                   </div>
                 </div>
@@ -279,7 +278,7 @@ const WorkerProfile = () => {
                 <div className="flex flex-wrap gap-2 mb-4">
                   {worker.skills.map((skill, index) => (
                     <Badge key={index} className={getSkillColor(skill)}>
-                      {skill}
+                      {t(skill)}
                     </Badge>
                   ))}
                 </div>
@@ -356,7 +355,7 @@ const WorkerProfile = () => {
                   {worker.services[language].map((service: string, index: number) => (
                     <li key={index} className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500" />
-                      {service}
+                      {t(service)}
                     </li>
                   ))}
                 </ul>
@@ -370,12 +369,20 @@ const WorkerProfile = () => {
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-gray-600" />
                     <span className="text-sm text-gray-600">{t('Joined:')}</span>
-                    <span>{worker.joinedDate}</span>
+                    <span>
+                      {t(worker.joinedDate) !== worker.joinedDate
+                        ? t(worker.joinedDate)
+                        : worker.joinedDate}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-gray-600" />
                     <span className="text-sm text-gray-600">{t('Hours:')}</span>
-                    <span>{worker.workingHours}</span>
+                    <span>
+                      {t(worker.workingHours) !== worker.workingHours
+                        ? t(worker.workingHours)
+                        : worker.workingHours}
+                    </span>
                   </div>
                   <div className="mt-4">
                     <h4 className="font-medium mb-2 flex items-center gap-2">
@@ -385,7 +392,7 @@ const WorkerProfile = () => {
                     <div className="flex flex-wrap gap-2">
                       {worker.certifications.map((cert, index) => (
                         <Badge key={index} variant="outline">
-                          {cert}
+                          {t(cert)}
                         </Badge>
                       ))}
                     </div>
@@ -445,4 +452,3 @@ const WorkerProfile = () => {
 };
 
 export default WorkerProfile;
-
