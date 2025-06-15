@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,18 +14,16 @@ interface WorkerSearchProps {
   location?: string;
 }
 
+const skillKeys = [
+  "Plumbing", "Electrical", "Cleaning", "Handyman", "Gardening", 
+  "Painting", "Moving", "Carpentry", "Solar Installation", "HVAC"
+];
+
 const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [searchLocation, setSearchLocation] = useState(location);
   const t = useTranslate();
-
-  // Add availableSkills with keys for translation.
-  const skillKeys = [
-    "Plumbing", "Electrical", "Cleaning", "Handyman", "Gardening", 
-    "Painting", "Moving", "Carpentry", "Solar Installation", "HVAC"
-  ];
-  const availableSkills = skillKeys.map(k => t(k));
 
   // Send all changes upward
   const propagateSearch = (nextTerm: string, nextSkills: string[], nextLocation: string) => {
@@ -36,10 +35,10 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
     propagateSearch(value, selectedSkills, searchLocation);
   };
 
-  const toggleSkill = (skill: string) => {
-    const newSkills = selectedSkills.includes(skill)
-      ? selectedSkills.filter(s => s !== skill)
-      : [...selectedSkills, skill];
+  const toggleSkill = (skillKey: string) => {
+    const newSkills = selectedSkills.includes(skillKey)
+      ? selectedSkills.filter(s => s !== skillKey)
+      : [...selectedSkills, skillKey];
     setSelectedSkills(newSkills);
     propagateSearch(searchTerm, newSkills, searchLocation);
   };
@@ -78,13 +77,13 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
       <div className="space-y-2">
         <Label>{t("Or select skills:")}</Label>
         <div className="flex flex-wrap gap-2">
-          {skillKeys.map((skillKey, i) => (
+          {skillKeys.map((skillKey) => (
             <Badge
-              key={i}
-              variant={selectedSkills.includes(t(skillKey)) ? 'default' : 'outline'}
+              key={skillKey}
+              variant={selectedSkills.includes(skillKey) ? 'default' : 'outline'}
               className={`cursor-pointer hover:bg-blue-100
-                ${selectedSkills.includes(t(skillKey)) ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}`}
-              onClick={() => toggleSkill(t(skillKey))}
+                ${selectedSkills.includes(skillKey) ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}`}
+              onClick={() => toggleSkill(skillKey)}
             >
               {t(skillKey)}
             </Badge>
@@ -115,7 +114,7 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
         <div className="text-sm text-gray-600 mt-2">
           {t("Showing workers matching:")} {searchTerm && `"${searchTerm}"`}
           {searchTerm && (selectedSkills.length > 0 || searchLocation) && ` ${t("and")} `}
-          {selectedSkills.length > 0 && selectedSkills.join(', ')}
+          {selectedSkills.length > 0 && selectedSkills.map(s => t(s)).join(', ')}
           {(selectedSkills.length > 0 && searchLocation) && ` ${t("and")} `}
           {searchLocation && (<>{t("near")} <span className="font-medium">{searchLocation}</span></>)}
         </div>
@@ -125,3 +124,4 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
 };
 
 export default WorkerSearch;
+

@@ -362,6 +362,7 @@ const Index = () => {
       const skillsMatch = workerSelectedSkills.length === 0 ||
         workerSelectedSkills.some(selectedSkill =>
           worker.skills.some((workerSkill: string) =>
+            workerSkill.toLowerCase() === selectedSkill.toLowerCase() ||
             workerSkill.toLowerCase().includes(selectedSkill.toLowerCase())
           )
         );
@@ -398,7 +399,8 @@ const Index = () => {
     });
   };
 
-  const filteredJobs = realJobs.filter(job => 
+  // Filtering jobs uses English keys (selectedCategories -> job.category)
+  const filteredJobs = realJobs.filter(job =>
     selectedCategories.includes(job.category) && !swipedJobs.includes(job.id)
   );
 

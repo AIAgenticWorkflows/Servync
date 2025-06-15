@@ -49,13 +49,19 @@ const JobPreferences = ({
     }
   }, [categoryInput, t]);
 
-  const toggleCategory = (category: string) => {
-    if (selectedCategories.includes(category)) {
-      onCategoriesChange(selectedCategories.filter((c) => c !== category));
+  // Always store canonical English keys, never the translation!
+  const toggleCategory = (categoryKey: string) => {
+    if (selectedCategories.includes(categoryKey)) {
+      onCategoriesChange(selectedCategories.filter((c) => c !== categoryKey));
     } else {
-      onCategoriesChange([...selectedCategories, category]);
+      onCategoriesChange([...selectedCategories, categoryKey]);
     }
   };
+
+  // Find if an entered category input can be mapped to a known category (using translation); otherwise use as is
+  const matchedKnownKey = CATEGORIES.find(cat =>
+    t(cat).toLowerCase() === categoryInput.trim().toLowerCase()
+  );
 
   return (
     <Card className="p-4 mb-4">
@@ -87,14 +93,14 @@ const JobPreferences = ({
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              {filteredCategories.map((category) => (
+              {filteredCategories.map((categoryKey) => (
                 <Badge
-                  key={category}
-                  variant={selectedCategories.includes(category) ? "default" : "outline"}
-                  className={`cursor-pointer ${selectedCategories.includes(category) ? "bg-blue-100 text-blue-800" : ""}`}
-                  onClick={() => toggleCategory(category)}
+                  key={categoryKey}
+                  variant={selectedCategories.includes(categoryKey) ? "default" : "outline"}
+                  className={`cursor-pointer ${selectedCategories.includes(categoryKey) ? "bg-blue-100 text-blue-800" : ""}`}
+                  onClick={() => toggleCategory(categoryKey)}
                 >
-                  {t(category)}
+                  {t(categoryKey)}
                 </Badge>
               ))}
               {categoryInput &&
