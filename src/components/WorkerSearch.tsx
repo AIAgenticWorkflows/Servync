@@ -53,6 +53,8 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
     propagateSearch(searchTerm, selectedSkills, loc);
   };
 
+  const hasActiveFilters = searchTerm || selectedSkills.length > 0 || searchLocation;
+
   return (
     <Card className="p-4 space-y-4">
       <div className="space-y-2">
@@ -67,16 +69,6 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
             onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-10"
           />
-          {(searchTerm || selectedSkills.length > 0 || searchLocation) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearSearch}
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          )}
         </div>
       </div>
 
@@ -101,8 +93,22 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
         <LocationSearchInput value={searchLocation} onChange={handleLocationChange} />
       </div>
 
-      {(searchTerm || selectedSkills.length > 0 || searchLocation) && (
-        <div className="text-sm text-gray-600">
+      {hasActiveFilters && (
+        <div className="flex flex-col items-end mt-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={clearSearch}
+            className="flex items-center gap-2"
+          >
+            <X className="w-4 h-4" />
+            Clear filters
+          </Button>
+        </div>
+      )}
+
+      {hasActiveFilters && (
+        <div className="text-sm text-gray-600 mt-2">
           Showing workers matching: {searchTerm && `"${searchTerm}"`}
           {searchTerm && (selectedSkills.length > 0 || searchLocation) && ' and '}
           {selectedSkills.length > 0 && selectedSkills.join(', ')}
