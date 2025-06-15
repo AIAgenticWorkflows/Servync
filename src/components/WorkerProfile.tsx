@@ -268,12 +268,11 @@ const WorkerProfile = () => {
                   </div>
                   <div className="text-right">
                     <div className="text-3xl font-bold text-blue-600 mb-2">
-                      {/* 🌏 Translated rate */}
                       {t.tHourlyRate(worker.hourlyRate)}
                     </div>
                     <div className="flex items-center gap-1 text-sm text-gray-600">
                       <Clock className="w-4 h-4" />
-                      {t(worker.responseTime)}
+                      {t.tResponseTime(worker.responseTime)}
                     </div>
                   </div>
                 </div>
@@ -371,20 +370,11 @@ const WorkerProfile = () => {
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-gray-600" />
-                    <span className="text-sm text-gray-600">{t('Joined:')}</span>
-                    <span>
-                      {t(worker.joinedDate) !== worker.joinedDate
-                        ? t(worker.joinedDate)
-                        : worker.joinedDate}
-                    </span>
+                    <span className="text-sm text-gray-600">{t.tJoinedDate(worker.joinedDate)}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-gray-600" />
-                    <span className="text-sm text-gray-600">{t('Hours:')}</span>
-                    <span>
-                      {/* 🌏 Translate working hours/schedule */}
-                      {t.tSchedule(worker.workingHours)}
-                    </span>
+                    <span className="text-sm text-gray-600">{t.tSchedule(worker.workingHours)}</span>
                   </div>
                   <div className="mt-4">
                     <h4 className="font-medium mb-2 flex items-center gap-2">

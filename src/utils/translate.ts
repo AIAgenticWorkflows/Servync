@@ -223,6 +223,22 @@ const translations = {
   }
 };
 
+// Month mappings for translation (used for joinedDate)
+const months: Record<string, { en: string; fr: string }> = {
+  January:   { en: "January",   fr: "janvier" },
+  February:  { en: "February",  fr: "février" },
+  March:     { en: "March",     fr: "mars" },
+  April:     { en: "April",     fr: "avril" },
+  May:       { en: "May",       fr: "mai" },
+  June:      { en: "June",      fr: "juin" },
+  July:      { en: "July",      fr: "juillet" },
+  August:    { en: "August",    fr: "août" },
+  September: { en: "September", fr: "septembre" },
+  October:   { en: "October",   fr: "octobre" },
+  November:  { en: "November",  fr: "novembre" },
+  December:  { en: "December",  fr: "décembre" }
+};
+
 // Format function for dynamic translation, similar to i18n
 function format(str: string, values: Record<string, string | number>) {
   return str.replace(/\{(\w+)\}/g, (_, k) => (values[k] !== undefined ? String(values[k]) : `{${k}}`));
@@ -239,6 +255,37 @@ export function useTranslate() {
       return format(raw, values);
     }
     return raw;
+  }
+
+  // --- Added: Translate response time string like "Usually responds within 30 min" ---
+  function tResponseTime(raw: string) {
+    // Supported patterns: "Usually responds within 30 min"
+    const re = /^Usually responds within (\d+)\s*min$/i;
+    const m = raw.match(re);
+    if (m) {
+      const min = m[1];
+      // Add translation key:
+      // en: "Usually responds within {min} min"
+      // fr: "Répond généralement sous {min} min"
+      return t("Usually responds within {min} min", { min });
+    }
+    // else: fallback to manual translation if exists, or full string
+    return t(raw);
+  }
+
+  // --- Added: Translate month of "March 2022" in joinedDate etc ---
+  function tJoinedDate(raw: string) {
+    // Looks for e.g. "March 2022" or "January 2023"
+    const match = raw.match(/^([A-Za-z]+) (\d{4})$/);
+    if (match) {
+      const [, month, year] = match;
+      const monthObj = months[month];
+      if (monthObj) {
+        return `${monthObj[language]} ${year}`;
+      }
+    }
+    // fallback—could be already translated or something else
+    return t(raw);
   }
 
   // Convenience function for dynamic hourly rate (Rs 400/hr)
@@ -276,5 +323,11 @@ export function useTranslate() {
   return Object.assign(t, {
     tHourlyRate,
     tSchedule,
+    tResponseTime, // <-- export the helper
+    tJoinedDate,   // <-- export the helper
   });
 }
+
+// --- Add translations for dynamic texts ---
+translations.en["Usually responds within {min} min"] = "Usually responds within {min} min";
+translations.fr["Usually responds within {min} min"] = "Répond généralement sous {min} min";
