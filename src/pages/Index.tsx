@@ -372,6 +372,7 @@ const Index = () => {
     painter: "Painting",
     painting: "Painting",
     mover: "Moving",
+    move: "Moving",         // <-- ADDED LINE
     moving: "Moving",
     carpenter: "Carpentry",
     carpentry: "Carpentry",
