@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -19,7 +20,8 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslate } from '@/utils/translate';
-import { useLanguage } from '@/hooks/use-language';
+// FIXED: use correct import for useLanguage!
+import { useLanguage } from '@/context/LanguageContext';
 
 const WorkerProfile = () => {
   const { workerId } = useParams();
@@ -443,3 +445,4 @@ const WorkerProfile = () => {
 };
 
 export default WorkerProfile;
+
