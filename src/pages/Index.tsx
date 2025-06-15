@@ -24,6 +24,7 @@ const Index = () => {
   const [swipedJobs, setSwipedJobs] = useState<number[]>([]);
   const [swipedWorkers, setSwipedWorkers] = useState<number[]>([]);
   const [realJobs, setRealJobs] = useState<any[]>([]);
+  const [jobPrefLocation, setJobPrefLocation] = useState<string>(""); // New state for job preference location
   const { toast } = useToast();
 
   useEffect(() => {
@@ -310,6 +311,8 @@ const Index = () => {
               <JobPreferences
                 selectedCategories={selectedCategories}
                 onCategoriesChange={setSelectedCategories}
+                location={jobPrefLocation}
+                onLocationChange={setJobPrefLocation}
               />
             )}
 
