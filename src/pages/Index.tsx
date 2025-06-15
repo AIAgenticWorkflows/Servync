@@ -434,8 +434,11 @@ const Index = () => {
 
     // Determine if search term matches a known skill
     const mappedSkillFromText = workerSearchTerm ? extractSkillKeyFromSentence(workerSearchTerm) : null;
+    if (workerSearchTerm) {
+      console.log('Search term:', workerSearchTerm, 'Mapped skill:', mappedSkillFromText);
+    }
 
-    return workers.filter(worker => {
+    const filtered = workers.filter(worker => {
       // If no search criteria, show all workers
       if (
         !workerSearchTerm &&
@@ -450,11 +453,15 @@ const Index = () => {
       if (workerSearchTerm) {
         if (mappedSkillFromText) {
           // The text is interpreted as a skill
-          searchMatch = worker.skills.some(
+          const hasSkill = worker.skills.some(
             (workerSkill: string) =>
               workerSkill.toLowerCase() === mappedSkillFromText.toLowerCase() ||
               workerSkill.toLowerCase().includes(mappedSkillFromText.toLowerCase())
           );
+          if (!hasSkill) {
+            console.log(`[MISMATCH] ${worker.name} does not have skill`, mappedSkillFromText, 'skills:', worker.skills);
+          }
+          searchMatch = hasSkill;
         } else {
           // Fallback to default substring logic for name/skills
           searchMatch =
@@ -503,8 +510,14 @@ const Index = () => {
         }
       }
 
-      return searchMatch && skillsMatch && locationMatch;
+      const result = searchMatch && skillsMatch && locationMatch;
+      if (result) {
+        console.log(`[MATCH] Worker: ${worker.name}`);
+      }
+      return result;
     });
+    console.log('Filtered workers:', filtered.map(w => w.name));
+    return filtered;
   };
 
   // Filtering jobs uses English keys (selectedCategories -> job.category)
