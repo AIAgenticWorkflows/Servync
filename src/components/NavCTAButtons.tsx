@@ -36,7 +36,7 @@ const NavCTAButtons = ({
       >
         <Button
           variant={currentView === "browse" ? "default" : "ghost"}
-          className="flex-1 min-w-[180px] sm:min-w-0 px-2 sm:px-4 py-2 sm:py-2 truncate"
+          className="flex-1 min-w-0 px-2 sm:px-4 py-2 truncate"
           onClick={() => setCurrentView("browse")}
         >
           {userType === "customer"
@@ -46,7 +46,7 @@ const NavCTAButtons = ({
         {userType === "customer" && (
           <Button
             variant={currentView === "my-jobs" ? "default" : "ghost"}
-            className="flex-1 min-w-[150px] sm:min-w-0 px-2 sm:px-4 py-2 sm:py-2 truncate"
+            className="flex-1 min-w-0 px-2 sm:px-4 py-2 truncate"
             onClick={onMyJobsClick}
           >
             {t("Mes missions")}
@@ -54,7 +54,7 @@ const NavCTAButtons = ({
         )}
         <Button
           variant={currentView === "matches" ? "default" : "ghost"}
-          className="flex-1 min-w-[150px] sm:min-w-0 px-2 sm:px-4 py-2 sm:py-2 flex items-center gap-2 truncate"
+          className="flex-1 min-w-0 px-2 sm:px-4 py-2 flex items-center gap-2 truncate"
           onClick={onMatchesClick}
         >
           <Heart className="w-4 h-4" />
