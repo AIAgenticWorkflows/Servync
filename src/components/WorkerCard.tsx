@@ -110,16 +110,25 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
     navigate(`/worker/${worker.id}`);
   };
 
+  // Map skill to color class, and allow translation
   const getSkillColor = (skill: string) => {
-    const colors = {
-      'Plumbing': 'bg-blue-100 text-blue-800',
-      'Electrical': 'bg-yellow-100 text-yellow-800',
-      'Basic Electrical': 'bg-yellow-100 text-yellow-800',
-      'House Cleaning': 'bg-green-100 text-green-800',
-      'Office Cleaning': 'bg-green-100 text-green-800',
-      'Solar Installation': 'bg-orange-100 text-orange-800'
+    const key = skill.replace(/[^a-zA-Z ]/g, ""); // crude normalization
+    const colorMap: Record<string, string> = {
+      Plumbing: "bg-blue-100 text-blue-800",
+      Electrical: "bg-yellow-100 text-yellow-800",
+      "Basic Electrical": "bg-yellow-100 text-yellow-800",
+      Cleaning: "bg-green-100 text-green-800",
+      "House Cleaning": "bg-green-100 text-green-800",
+      "Office Cleaning": "bg-green-100 text-green-800",
+      "Solar Installation": "bg-orange-100 text-orange-800",
+      Gardening: "bg-green-200 text-green-900",
+      Painting: "bg-purple-100 text-purple-800",
+      Carpentry: "bg-amber-100 text-amber-800",
+      "HVAC": "bg-gray-300 text-gray-900",
+      Handyman: "bg-indigo-100 text-indigo-800",
+      Moving: "bg-pink-100 text-pink-800"
     };
-    return colors[skill as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+    return colorMap[key] || "bg-gray-100 text-gray-800";
   };
 
   return (
@@ -208,7 +217,10 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
         {/* Skills */}
         <div className="flex flex-wrap gap-2 mb-3">
           {worker.skills && worker.skills.map((skill: string, i: number) => (
-            <Badge key={i} variant="outline" className="text-xs">
+            <Badge key={i}
+              variant="outline"
+              className={`text-xs ${getSkillColor(skill)}`}
+            >
               {t(skill)}
             </Badge>
           ))}
@@ -219,7 +231,18 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
           {worker.lastJob && (
             <>
               <span className="font-medium">{t('Last job:')}</span>{' '}
-              {t(worker.lastJob)}
+              {
+                // Attempt to split lastJob if pattern is "<desc> - <time ago>", to translate separately.
+                (() => {
+                  const [desc, when] = worker.lastJob.split(' - ');
+                  return (
+                    <>
+                      <span>{t(desc?.trim() || "")}</span>
+                      {when && <span> - {when}</span>}
+                    </>
+                  );
+                })()
+              }
             </>
           )}
         </div>

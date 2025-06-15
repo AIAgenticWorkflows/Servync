@@ -96,22 +96,25 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
   };
 
   const getCategoryColor = (category: string) => {
-    const colors = {
-      'Plumbing': 'bg-blue-100 text-blue-800',
-      'Electrical': 'bg-yellow-100 text-yellow-800',
-      'Cleaning': 'bg-green-100 text-green-800',
-      'Handyman': 'bg-purple-100 text-purple-800'
+    const map: Record<string, string> = {
+      Plumbing: "bg-blue-100 text-blue-800",
+      Electrical: "bg-yellow-100 text-yellow-800",
+      Cleaning: "bg-green-100 text-green-800",
+      Handyman: "bg-purple-100 text-purple-800",
+      Gardening: "bg-green-200 text-green-900",
+      Painting: "bg-purple-100 text-purple-800",
+      Carpentry: "bg-amber-100 text-amber-800",
+      HVAC: "bg-gray-300 text-gray-900",
     };
-    return colors[category as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+    return map[category] || "bg-gray-100 text-gray-800";
   };
-
   const getUrgencyColor = (urgency: string) => {
-    const colors = {
-      'Urgent': 'bg-red-100 text-red-800',
-      'This week': 'bg-orange-100 text-orange-800',
-      'This weekend': 'bg-blue-100 text-blue-800'
+    const map: Record<string, string> = {
+      Urgent: "bg-red-100 text-red-800",
+      "This week": "bg-orange-100 text-orange-800",
+      "This weekend": "bg-blue-100 text-blue-800"
     };
-    return colors[urgency as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+    return map[urgency] || "bg-gray-100 text-gray-800";
   };
 
   return (
@@ -165,11 +168,11 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
         />
         <div className="absolute top-3 left-3 flex gap-2">
           <Badge className={getCategoryColor(job.category)}>
-            {job.category}
+            {t(job.category)}
           </Badge>
           <Badge className={getUrgencyColor(job.urgency)}>
             <AlertCircle className="w-3 h-3 mr-1" />
-            {job.urgency}
+            {t(job.urgency)}
           </Badge>
         </div>
         <div className="absolute top-3 right-3">
@@ -200,7 +203,7 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
 
         {isExpanded && (
           <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-            <p className="text-sm text-gray-700">{job.description}</p>
+            <p className="text-sm text-gray-700">{t(job.description)}</p>
           </div>
         )}
 

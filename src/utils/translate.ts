@@ -43,7 +43,24 @@ const translations = {
     "Certifications": "Certifications",
     "jobs completed": "jobs completed",
     "Last job:": "Last job:",
-    "When:": "When:"
+    "When:": "When:",
+    "What type of worker do you need?": "What type of worker do you need?",
+    "e.g., I want a plumber, need electrician, cleaning help...": "e.g., I want a plumber, need electrician, cleaning help...",
+    "Or select skills:": "Or select skills:",
+    "Location": "Location",
+    "Gardening": "Gardening",
+    "Painting": "Painting",
+    "Moving": "Moving",
+    "Carpentry": "Carpentry",
+    "Solar Installation": "Solar Installation",
+    "HVAC": "HVAC",
+    "Handyman": "Handyman",
+    "Cleaning": "Cleaning",
+    "Urgent": "Urgent",
+    "This week": "This week",
+    "This weekend": "This weekend",
+    "Fixed bathroom shower": "Fixed bathroom shower",
+    "Deep cleaned 3-bedroom house": "Deep cleaned 3-bedroom house"
   },
   "fr": {
     "Find Workers": "Trouver des intervenants",
@@ -86,7 +103,24 @@ const translations = {
     "Certifications": "Certifications",
     "jobs completed": "missions complétées",
     "Last job:": "Dernière mission :",
-    "When:": "Quand :"
+    "When:": "Quand :",
+    "What type of worker do you need?": "Quel type d'intervenant recherchez-vous ?",
+    "e.g., I want a plumber, need electrician, cleaning help...": "ex : je veux un plombier, besoin d'un électricien, aide au nettoyage...",
+    "Or select skills:": "Ou sélectionnez des compétences :",
+    "Location": "Lieu",
+    "Gardening": "Jardinage",
+    "Painting": "Peinture",
+    "Moving": "Déménagement",
+    "Carpentry": "Menuiserie",
+    "Solar Installation": "Installation solaire",
+    "HVAC": "CVC",
+    "Handyman": "Bricoleur",
+    "Cleaning": "Nettoyage",
+    "Urgent": "Urgent",
+    "This week": "Cette semaine",
+    "This weekend": "Ce week-end",
+    "Fixed bathroom shower": "Réparation de la douche",
+    "Deep cleaned 3-bedroom house": "Nettoyage complet d'une maison T4"
   }
 };
 
