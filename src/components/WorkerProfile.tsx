@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslate } from '@/utils/translate';
+import { useLanguage } from '@/hooks/use-language';
 
 const WorkerProfile = () => {
   const { workerId } = useParams();
@@ -26,8 +27,9 @@ const WorkerProfile = () => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'about' | 'reviews' | 'gallery'>('about');
   const t = useTranslate();
+  const { language } = useLanguage();
 
-  // Mock worker data - in a real app, this would come from your database
+  // Mock worker data - now includes both English and French
   const mockWorkers = {
     '1': {
       id: 1,
@@ -45,15 +47,28 @@ const WorkerProfile = () => {
       joinedDate: "March 2022",
       phone: "+230 5234 5678",
       email: "raj.patel@email.com",
-      description: "Professional plumber with over 8 years of experience. Specializing in residential and commercial plumbing installations, repairs, and maintenance. I take pride in providing quality work and excellent customer service.",
-      services: [
-        "Pipe installation and repair",
-        "Bathroom renovations", 
-        "Leak detection and fixing",
-        "Drain cleaning",
-        "Water heater installation",
-        "Emergency plumbing services"
-      ],
+      description: {
+        en: "Professional plumber with over 8 years of experience. Specializing in residential and commercial plumbing installations, repairs, and maintenance. I take pride in providing quality work and excellent customer service.",
+        fr: "Plombier professionnel avec plus de 8 ans d'expérience. Spécialisé dans les installations, réparations et entretiens de plomberie résidentielle et commerciale. Je suis fier de fournir un travail de qualité et un excellent service client."
+      },
+      services: {
+        en: [
+          "Pipe installation and repair",
+          "Bathroom renovations",
+          "Leak detection and fixing",
+          "Drain cleaning",
+          "Water heater installation",
+          "Emergency plumbing services"
+        ],
+        fr: [
+          "Installation et réparation de tuyaux",
+          "Rénovations de salle de bain",
+          "Détection et réparation de fuites",
+          "Nettoyage de drains",
+          "Installation de chauffe-eau",
+          "Services de plomberie d'urgence"
+        ]
+      },
       certifications: ["Licensed Plumber", "Water Safety Certified"],
       workingHours: "Monday - Saturday: 8:00 AM - 6:00 PM",
       gallery: [
@@ -66,22 +81,40 @@ const WorkerProfile = () => {
           id: 1,
           name: "Sarah Johnson",
           rating: 5,
-          date: "2 days ago",
-          comment: "Excellent work! Fixed my kitchen sink quickly and professionally. Highly recommended!"
+          date: {
+            en: "2 days ago",
+            fr: "il y a 2 jours"
+          },
+          comment: {
+            en: "Excellent work! Fixed my kitchen sink quickly and professionally. Highly recommended!",
+            fr: "Excellent travail ! Il a réparé mon évier de cuisine rapidement et avec professionnalisme. Je le recommande vivement !"
+          }
         },
         {
           id: 2,
           name: "Mike Chen",
           rating: 5,
-          date: "1 week ago", 
-          comment: "Very reliable and skilled. Completed the bathroom renovation on time and within budget."
+          date: {
+            en: "1 week ago",
+            fr: "il y a 1 semaine"
+          },
+          comment: {
+            en: "Very reliable and skilled. Completed the bathroom renovation on time and within budget.",
+            fr: "Très fiable et compétent. La rénovation de la salle de bain a été réalisée dans les temps et dans le budget."
+          }
         },
         {
           id: 3,
           name: "Lisa Williams",
           rating: 4,
-          date: "2 weeks ago",
-          comment: "Good service, arrived on time and fixed the issue efficiently."
+          date: {
+            en: "2 weeks ago",
+            fr: "il y a 2 semaines"
+          },
+          comment: {
+            en: "Good service, arrived on time and fixed the issue efficiently.",
+            fr: "Bon service, arrivé à l'heure et a résolu le problème efficacement."
+          }
         }
       ]
     },
@@ -101,15 +134,28 @@ const WorkerProfile = () => {
       joinedDate: "January 2023",
       phone: "+230 5789 1234",
       email: "sarah.chen@email.com",
-      description: "Professional cleaning service with attention to detail. I provide thorough cleaning for homes and offices, using eco-friendly products and ensuring customer satisfaction.",
-      services: [
-        "Deep house cleaning",
-        "Regular maintenance cleaning",
-        "Office cleaning",
-        "Move-in/move-out cleaning",
-        "Post-construction cleanup",
-        "Window cleaning"
-      ],
+      description: {
+        en: "Professional cleaning service with attention to detail. I provide thorough cleaning for homes and offices, using eco-friendly products and ensuring customer satisfaction.",
+        fr: "Service de nettoyage professionnel avec un grand souci du détail. J'effectue des nettoyages approfondis pour les maisons et les bureaux, en utilisant des produits écologiques avec la satisfaction du client comme priorité."
+      },
+      services: {
+        en: [
+          "Deep house cleaning",
+          "Regular maintenance cleaning",
+          "Office cleaning",
+          "Move-in/move-out cleaning",
+          "Post-construction cleanup",
+          "Window cleaning"
+        ],
+        fr: [
+          "Nettoyage complet de la maison",
+          "Entretien régulier",
+          "Nettoyage de bureaux",
+          "Nettoyage avant/après déménagement",
+          "Nettoyage après travaux",
+          "Nettoyage de vitres"
+        ]
+      },
       certifications: ["Certified Cleaning Professional", "Eco-Friendly Products Trained"],
       workingHours: "Monday - Friday: 9:00 AM - 5:00 PM",
       gallery: [
@@ -121,8 +167,14 @@ const WorkerProfile = () => {
           id: 1,
           name: "David Kumar",
           rating: 5,
-          date: "3 days ago",
-          comment: "Amazing cleaning service! Left my house spotless. Very professional and reliable."
+          date: {
+            en: "3 days ago",
+            fr: "il y a 3 jours"
+          },
+          comment: {
+            en: "Amazing cleaning service! Left my house spotless. Very professional and reliable.",
+            fr: "Service de nettoyage incroyable ! Ma maison est impeccable. Très professionnelle et fiable."
+          }
         }
       ]
     }
@@ -230,7 +282,9 @@ const WorkerProfile = () => {
                   ))}
                 </div>
 
-                <p className="text-gray-700 mb-6">{worker.description}</p>
+                <p className="text-gray-700 mb-6">
+                  {worker.description[language]}
+                </p>
 
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button 
@@ -297,7 +351,7 @@ const WorkerProfile = () => {
               <CardContent className="p-6">
                 <h3 className="text-xl font-semibold mb-4">{t('Services Offered')}</h3>
                 <ul className="space-y-2">
-                  {worker.services.map((service, index) => (
+                  {worker.services[language].map((service: string, index: number) => (
                     <li key={index} className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500" />
                       {service}
@@ -361,9 +415,9 @@ const WorkerProfile = () => {
                         ))}
                       </div>
                     </div>
-                    <span className="text-sm text-gray-600">{review.date}</span>
+                    <span className="text-sm text-gray-600">{review.date[language]}</span>
                   </div>
-                  <p className="text-gray-700">{review.comment}</p>
+                  <p className="text-gray-700">{review.comment[language]}</p>
                 </CardContent>
               </Card>
             ))}
