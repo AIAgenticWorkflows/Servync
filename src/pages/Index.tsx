@@ -8,6 +8,7 @@ import JobPreferences from '@/components/JobPreferences';
 import WorkerSearch from '@/components/WorkerSearch';
 import MatchesDashboard from '@/components/MatchesDashboard';
 import PostJobModal from '@/components/PostJobModal';
+import WorkerProfileEditModal from '@/components/WorkerProfileEditModal';
 import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
@@ -26,6 +27,7 @@ const Index = () => {
   const [realJobs, setRealJobs] = useState<any[]>([]);
   const [jobPrefLocation, setJobPrefLocation] = useState<string>(""); // New state for job preference location
   const [workerLocation, setWorkerLocation] = useState(""); // state for location filter
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -274,6 +276,26 @@ const Index = () => {
                 </Button>
               </div>
               
+              {/* Profile edit (worker only & logged in) */}
+              {user && userType === 'worker' && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowProfileModal(true)}
+                    className="flex items-center gap-1"
+                  >
+                    <Users className="w-4 h-4" />
+                    Update Profile
+                  </Button>
+                  <WorkerProfileEditModal
+                    userId={user.id}
+                    open={showProfileModal}
+                    setOpen={setShowProfileModal}
+                  />
+                </>
+              )}
+
               {/* Login/Logout - Only show login button when not authenticated */}
               {user ? (
                 <Button
