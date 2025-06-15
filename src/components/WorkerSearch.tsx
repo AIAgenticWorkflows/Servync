@@ -6,38 +6,51 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Search, X } from 'lucide-react';
+import LocationSearchInput from './LocationSearchInput';
 
 interface WorkerSearchProps {
-  onSearchChange: (searchTerm: string, selectedSkills: string[]) => void;
+  onSearchChange: (searchTerm: string, selectedSkills: string[], location: string) => void;
+  location?: string;
 }
 
-const WorkerSearch = ({ onSearchChange }: WorkerSearchProps) => {
+const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [searchLocation, setSearchLocation] = useState(location);
 
   const availableSkills = [
     'Plumbing', 'Electrical', 'Cleaning', 'Handyman', 'Gardening', 
     'Painting', 'Moving', 'Carpentry', 'Solar Installation', 'HVAC'
   ];
 
+  // Send all changes upward
+  const propagateSearch = (nextTerm: string, nextSkills: string[], nextLocation: string) => {
+    onSearchChange(nextTerm, nextSkills, nextLocation);
+  };
+
   const handleSearchChange = (value: string) => {
     setSearchTerm(value);
-    onSearchChange(value, selectedSkills);
+    propagateSearch(value, selectedSkills, searchLocation);
   };
 
   const toggleSkill = (skill: string) => {
     const newSkills = selectedSkills.includes(skill)
       ? selectedSkills.filter(s => s !== skill)
       : [...selectedSkills, skill];
-    
     setSelectedSkills(newSkills);
-    onSearchChange(searchTerm, newSkills);
+    propagateSearch(searchTerm, newSkills, searchLocation);
   };
 
   const clearSearch = () => {
     setSearchTerm('');
     setSelectedSkills([]);
-    onSearchChange('', []);
+    setSearchLocation('');
+    propagateSearch('', [], '');
+  };
+
+  const handleLocationChange = (loc: string) => {
+    setSearchLocation(loc);
+    propagateSearch(searchTerm, selectedSkills, loc);
   };
 
   return (
@@ -54,7 +67,7 @@ const WorkerSearch = ({ onSearchChange }: WorkerSearchProps) => {
             onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-10"
           />
-          {(searchTerm || selectedSkills.length > 0) && (
+          {(searchTerm || selectedSkills.length > 0 || searchLocation) && (
             <Button
               variant="ghost"
               size="sm"
@@ -83,11 +96,18 @@ const WorkerSearch = ({ onSearchChange }: WorkerSearchProps) => {
         </div>
       </div>
 
-      {(searchTerm || selectedSkills.length > 0) && (
+      <div>
+        <Label>Location</Label>
+        <LocationSearchInput value={searchLocation} onChange={handleLocationChange} />
+      </div>
+
+      {(searchTerm || selectedSkills.length > 0 || searchLocation) && (
         <div className="text-sm text-gray-600">
           Showing workers matching: {searchTerm && `"${searchTerm}"`}
-          {searchTerm && selectedSkills.length > 0 && ' and '}
+          {searchTerm && (selectedSkills.length > 0 || searchLocation) && ' and '}
           {selectedSkills.length > 0 && selectedSkills.join(', ')}
+          {(selectedSkills.length > 0 && searchLocation) && ' and '}
+          {searchLocation && <>near <span className="font-medium">{searchLocation}</span></>}
         </div>
       )}
     </Card>

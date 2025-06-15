@@ -25,6 +25,7 @@ const Index = () => {
   const [swipedWorkers, setSwipedWorkers] = useState<number[]>([]);
   const [realJobs, setRealJobs] = useState<any[]>([]);
   const [jobPrefLocation, setJobPrefLocation] = useState<string>(""); // New state for job preference location
+  const [workerLocation, setWorkerLocation] = useState(""); // state for location filter
   const { toast } = useToast();
 
   useEffect(() => {
@@ -150,16 +151,17 @@ const Index = () => {
     }
   ];
 
-  const handleWorkerSearch = (searchTerm: string, selectedSkills: string[]) => {
+  const handleWorkerSearch = (searchTerm: string, selectedSkills: string[], location: string) => {
     setWorkerSearchTerm(searchTerm);
     setWorkerSelectedSkills(selectedSkills);
+    setWorkerLocation(location);
   };
 
-  // Filter workers based on search criteria
+  // Extend filterWorkers to optionally filter by location (simple substring for mock data)
   const filterWorkers = (workers: any[]) => {
     return workers.filter(worker => {
       // If no search criteria, show all workers
-      if (!workerSearchTerm && workerSelectedSkills.length === 0) {
+      if (!workerSearchTerm && workerSelectedSkills.length === 0 && !workerLocation) {
         return true;
       }
 
@@ -177,8 +179,13 @@ const Index = () => {
             workerSkill.toLowerCase().includes(selectedSkill.toLowerCase())
           )
         );
-
-      return searchMatch && skillsMatch;
+      
+      // Check if location matches (simple substring, case-insensitive)
+      const locationMatch = !workerLocation || (
+        (worker.location && worker.location.toLowerCase().includes(workerLocation.toLowerCase())) ||
+        (worker.distance && worker.distance.toLowerCase().includes(workerLocation.toLowerCase()))
+      );
+      return searchMatch && skillsMatch && locationMatch;
     });
   };
 
@@ -303,7 +310,10 @@ const Index = () => {
           <div className="space-y-4">
             {/* Worker Search for Customers */}
             {userType === 'customer' && (
-              <WorkerSearch onSearchChange={handleWorkerSearch} />
+              <WorkerSearch 
+                onSearchChange={handleWorkerSearch}
+                location={workerLocation}
+              />
             )}
 
             {/* Job Preferences for Workers */}
