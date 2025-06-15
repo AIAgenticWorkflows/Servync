@@ -264,7 +264,7 @@ const Index = () => {
       skills: ["House Cleaning", "Office Cleaning"],
       location: "Curepipe",
       distance: "1.2 km",
-      hourlyRate: "Rs 350/hr",
+      hourlyRate: "Rs 350",
       avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=200&h=200&fit=crop&crop=face",
       lastJob: "Deep cleaned 3-bedroom house - 1 day ago",
       verified: true,

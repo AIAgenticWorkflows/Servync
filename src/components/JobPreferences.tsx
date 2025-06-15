@@ -37,6 +37,17 @@ const JobPreferences = ({
   const [filteredCategories, setFilteredCategories] = useState(CATEGORIES);
   const t = useTranslate();
 
+  // Map typed value or clicked badge to its canonical English key
+  const findKeyByTranslation = (input: string) => {
+    const lower = input.trim().toLowerCase();
+    for (const key of CATEGORIES) {
+      if (t(key).toLowerCase() === lower || key.toLowerCase() === lower) {
+        return key;
+      }
+    }
+    return input; // fallback for custom/free categories
+  };
+
   useEffect(() => {
     if (categoryInput.length === 0) {
       setFilteredCategories(CATEGORIES);
@@ -49,16 +60,17 @@ const JobPreferences = ({
     }
   }, [categoryInput, t]);
 
-  // Always store canonical English keys, never the translation!
-  const toggleCategory = (categoryKey: string) => {
-    if (selectedCategories.includes(categoryKey)) {
-      onCategoriesChange(selectedCategories.filter((c) => c !== categoryKey));
+  // Toggle and propagate canonical English key, never translation
+  const toggleCategory = (inputKey: string) => {
+    const key = findKeyByTranslation(inputKey);
+    if (selectedCategories.includes(key)) {
+      onCategoriesChange(selectedCategories.filter((c) => c !== key));
     } else {
-      onCategoriesChange([...selectedCategories, categoryKey]);
+      onCategoriesChange([...selectedCategories, key]);
     }
   };
 
-  // Find if an entered category input can be mapped to a known category (using translation); otherwise use as is
+  // Detect if custom input is actually an existing (translated) category
   const matchedKnownKey = CATEGORIES.find(cat =>
     t(cat).toLowerCase() === categoryInput.trim().toLowerCase()
   );

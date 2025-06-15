@@ -25,8 +25,20 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
   const [searchLocation, setSearchLocation] = useState(location);
   const t = useTranslate();
 
-  // Send all changes upward
+  // When searching, if user enters a translated skill, map it back to the English key if possible.
+  const findKeyByTranslation = (input: string) => {
+    const lower = input.trim().toLowerCase();
+    for (const key of skillKeys) {
+      if (t(key).toLowerCase() === lower || key.toLowerCase() === lower) {
+        return key;
+      }
+    }
+    return input; // fallback: could be free text
+  };
+
+  // Send all changes upward, always using canonical keys for skills
   const propagateSearch = (nextTerm: string, nextSkills: string[], nextLocation: string) => {
+    // nextSkills should always be canonical keys (English)
     onSearchChange(nextTerm, nextSkills, nextLocation);
   };
 
@@ -35,10 +47,12 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
     propagateSearch(value, selectedSkills, searchLocation);
   };
 
-  const toggleSkill = (skillKey: string) => {
-    const newSkills = selectedSkills.includes(skillKey)
-      ? selectedSkills.filter(s => s !== skillKey)
-      : [...selectedSkills, skillKey];
+  const toggleSkill = (clickedSkillKeyOrLabel: string) => {
+    // Always map to canonical key if user clicks a translated label
+    const key = findKeyByTranslation(clickedSkillKeyOrLabel);
+    const newSkills = selectedSkills.includes(key)
+      ? selectedSkills.filter(s => s !== key)
+      : [...selectedSkills, key];
     setSelectedSkills(newSkills);
     propagateSearch(searchTerm, newSkills, searchLocation);
   };
@@ -124,4 +138,3 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
 };
 
 export default WorkerSearch;
-
