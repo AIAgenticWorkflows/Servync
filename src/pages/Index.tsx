@@ -157,7 +157,9 @@ const Index = () => {
     setWorkerLocation(location);
   };
 
-  // Extend filterWorkers to more intelligently filter by location: match any word/phrase
+  // Updated to allow broader location matching: 
+  // Matches if any word/chunk in search location is found in worker location, 
+  // or if any word/chunk in worker location is found in the search location
   const filterWorkers = (workers: any[]) => {
     return workers.filter(worker => {
       // If no search criteria, show all workers
@@ -165,14 +167,12 @@ const Index = () => {
         return true;
       }
 
-      // Check if search term matches worker skills or name
       const searchMatch = !workerSearchTerm || 
         worker.skills.some((skill: string) => 
           skill.toLowerCase().includes(workerSearchTerm.toLowerCase())
         ) ||
         worker.name.toLowerCase().includes(workerSearchTerm.toLowerCase());
 
-      // Check if selected skills match worker skills
       const skillsMatch = workerSelectedSkills.length === 0 ||
         workerSelectedSkills.some(selectedSkill =>
           worker.skills.some((workerSkill: string) =>
@@ -180,24 +180,18 @@ const Index = () => {
           )
         );
 
-      // Improved location matching:
-      // - Split both worker location and search location into comma-separated chunks
-      // - Trim, lower-case, and check if any chunk in searchLocation appears in worker location or vice versa
+      // More flexible location matching: allow for country/region/area inclusion bidirectionally
       let locationMatch = true;
       if (workerLocation) {
-        // Split and normalize
-        const searchParts = workerLocation.toLowerCase().split(',').map(p => p.trim()).filter(Boolean);
-        const workerLocationStr = (worker.location || "").toLowerCase();
-        // Occasionally consider the worker's distance field as well (rare, but for completeness)
-        const workerDistStr = (worker.distance || "").toLowerCase();
+        // Split to words/chunks, remove empties
+        const searchParts = workerLocation.toLowerCase().split(/,|\s/).map(x => x.trim()).filter(Boolean);
+        const workerLocStr = (worker.location || "").toLowerCase();
+        const workerLocParts = workerLocStr.split(/,|\s/).map(x => x.trim()).filter(Boolean);
 
-        // Match if ANY part of the search comes up in worker location string, OR vice versa
-        locationMatch = searchParts.some(part =>
-          part.length > 0 &&
-          (
-            workerLocationStr.includes(part) ||
-            workerDistStr.includes(part)
-          )
+        // broaden to also include separate words for wider matching
+        locationMatch = searchParts.some(searchPart =>
+          workerLocStr.includes(searchPart) ||
+          workerLocParts.some(wpart => searchPart.includes(wpart) || wpart.includes(searchPart))
         );
       }
 
