@@ -1,4 +1,3 @@
-
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
@@ -6,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Star, CheckCircle, Clock, X, Heart, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslate } from '@/utils/translate';
 
 interface Worker {
   id: number;
@@ -35,6 +35,7 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const startX = useRef(0);
   const { toast } = useToast();
+  const t = useTranslate();
 
   const handleSwipe = (direction: 'left' | 'right') => {
     setIsAnimating(true);
@@ -188,7 +189,7 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
                 <span className="font-medium">{worker.rating}</span>
               </div>
               <span>•</span>
-              <span>{worker.completedJobs} jobs</span>
+              <span>{worker.completedJobs} {t("jobs completed")}</span>
             </div>
 
             <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -215,7 +216,7 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
 
         {/* Last Job */}
         <div className="text-sm text-gray-600 mb-2">
-          <strong>Last job:</strong> {worker.lastJob}
+          <strong>{t("Last job:")}</strong> {worker.lastJob}
         </div>
 
         {isExpanded && (
@@ -236,7 +237,7 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
           }}
           className="text-blue-600 p-0 h-auto mb-4"
         >
-          {isExpanded ? 'Show less' : 'Show more details'}
+          {isExpanded ? t('Show less') : t('Show more details')}
         </Button>
 
         {/* Action Buttons */}
@@ -250,7 +251,7 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
             }}
           >
             <X className="w-4 h-4" />
-            Skip
+            {t("Skip")}
           </Button>
           <Button 
             variant="outline"
@@ -259,7 +260,7 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
             type="button"
           >
             <Eye className="w-4 h-4" />
-            View Profile
+            {t("View Profile")}
           </Button>
           <Button 
             className="flex-1 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600"
@@ -269,7 +270,7 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => {
             }}
           >
             <Heart className="w-4 h-4" />
-            Request
+            {t("Request")}
           </Button>
         </div>
       </div>

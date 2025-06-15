@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -19,12 +18,14 @@ import {
   Heart
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslate } from '@/utils/translate';
 
 const WorkerProfile = () => {
   const { workerId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'about' | 'reviews' | 'gallery'>('about');
+  const t = useTranslate();
 
   // Mock worker data - in a real app, this would come from your database
   const mockWorkers = {
@@ -170,7 +171,7 @@ const WorkerProfile = () => {
             className="flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back
+            {t('Back')}
           </Button>
         </div>
       </div>
@@ -192,7 +193,7 @@ const WorkerProfile = () => {
                 </div>
                 <Badge variant="secondary" className="mb-2">
                   <Users className="w-3 h-3 mr-1" />
-                  {worker.completedJobs} jobs completed
+                  {worker.completedJobs} {t('jobs completed')}
                 </Badge>
               </div>
 
@@ -204,7 +205,7 @@ const WorkerProfile = () => {
                       <div className="flex items-center gap-1">
                         <Star className="w-5 h-5 text-yellow-500 fill-current" />
                         <span className="font-semibold">{worker.rating}</span>
-                        <span className="text-gray-600">({worker.reviews?.length || 0} reviews)</span>
+                        <span className="text-gray-600">({worker.reviews?.length || 0} {t('Reviews')})</span>
                       </div>
                       <div className="flex items-center gap-1 text-gray-600">
                         <MapPin className="w-4 h-4" />
@@ -237,15 +238,15 @@ const WorkerProfile = () => {
                     className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
                   >
                     <Heart className="w-4 h-4" />
-                    Send Request
+                    {t('Send Request')}
                   </Button>
                   <Button variant="outline" className="flex items-center gap-2">
                     <Phone className="w-4 h-4" />
-                    Call
+                    {t('Call')}
                   </Button>
                   <Button variant="outline" className="flex items-center gap-2">
                     <Mail className="w-4 h-4" />
-                    Message
+                    {t('Message')}
                   </Button>
                 </div>
               </div>
@@ -264,7 +265,7 @@ const WorkerProfile = () => {
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              About
+              {t('About')}
             </button>
             <button
               onClick={() => setActiveTab('reviews')}
@@ -274,7 +275,7 @@ const WorkerProfile = () => {
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              Reviews ({worker.reviews?.length || 0})
+              {t('Reviews')} ({worker.reviews?.length || 0})
             </button>
             <button
               onClick={() => setActiveTab('gallery')}
@@ -284,7 +285,7 @@ const WorkerProfile = () => {
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              Gallery
+              {t('Gallery')}
             </button>
           </div>
         </div>
@@ -294,7 +295,7 @@ const WorkerProfile = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <Card>
               <CardContent className="p-6">
-                <h3 className="text-xl font-semibold mb-4">Services Offered</h3>
+                <h3 className="text-xl font-semibold mb-4">{t('Services Offered')}</h3>
                 <ul className="space-y-2">
                   {worker.services.map((service, index) => (
                     <li key={index} className="flex items-center gap-2">
@@ -308,22 +309,22 @@ const WorkerProfile = () => {
 
             <Card>
               <CardContent className="p-6">
-                <h3 className="text-xl font-semibold mb-4">Professional Info</h3>
+                <h3 className="text-xl font-semibold mb-4">{t('Professional Info')}</h3>
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-gray-600" />
-                    <span className="text-sm text-gray-600">Joined:</span>
+                    <span className="text-sm text-gray-600">{t('Joined:')}</span>
                     <span>{worker.joinedDate}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-gray-600" />
-                    <span className="text-sm text-gray-600">Hours:</span>
+                    <span className="text-sm text-gray-600">{t('Hours:')}</span>
                     <span>{worker.workingHours}</span>
                   </div>
                   <div className="mt-4">
                     <h4 className="font-medium mb-2 flex items-center gap-2">
                       <Award className="w-4 h-4 text-yellow-600" />
-                      Certifications
+                      {t('Certifications')}
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {worker.certifications.map((cert, index) => (

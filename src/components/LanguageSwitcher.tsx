@@ -14,8 +14,10 @@ const LanguageSwitcher = () => {
       aria-label="Switch language"
       onClick={() => setLanguage(language === "en" ? "fr" : "en")}
     >
-      <Globe className="w-5 h-5" />
-      <span className="sr-only">{language === "en" ? "Passer en français" : "Switch to English"}</span>
+      <span className="text-xl">{language === "en" ? "🇬🇧" : "🇫🇷"}</span>
+      <span className="sr-only">
+        {language === "en" ? "Passer en français" : "Switch to English"}
+      </span>
     </Button>
   );
 };

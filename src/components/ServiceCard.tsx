@@ -1,10 +1,10 @@
-
 import { useState, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Clock, DollarSign, AlertCircle, X, Heart } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslate } from '@/utils/translate';
 
 interface Job {
   id: number;
@@ -31,6 +31,7 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const startX = useRef(0);
   const { toast } = useToast();
+  const t = useTranslate();
 
   const handleSwipe = (direction: 'left' | 'right') => {
     setIsAnimating(true);
@@ -194,7 +195,7 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
         </div>
 
         <div className="text-sm text-gray-600 mb-3">
-          <strong>When:</strong> {job.dateTime}
+          <strong>{t("When:")}</strong> {job.dateTime}
         </div>
 
         {isExpanded && (
@@ -212,7 +213,7 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
           }}
           className="text-blue-600 p-0 h-auto mb-4"
         >
-          {isExpanded ? 'Show less' : 'Show more details'}
+          {isExpanded ? t('Show less') : t('Show more details')}
         </Button>
 
         {/* Action Buttons */}
@@ -226,7 +227,7 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
             }}
           >
             <X className="w-4 h-4" />
-            Pass
+            {t('Pass')}
           </Button>
           <Button 
             className="flex-1 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600"
@@ -236,7 +237,7 @@ const ServiceCard = ({ job, onSwipe }: ServiceCardProps) => {
             }}
           >
             <Heart className="w-4 h-4" />
-            Accept Job
+            {t('Accept Job')}
           </Button>
         </div>
       </div>

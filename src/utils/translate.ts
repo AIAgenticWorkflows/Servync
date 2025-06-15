@@ -1,4 +1,3 @@
-
 import { useLanguage } from "@/context/LanguageContext";
 
 // You can add more phrases here as needed
@@ -23,7 +22,28 @@ const translations = {
     "Please log in to view your matches and connect with workers.": "Please log in to view your matches and connect with workers.",
     "Customer": "Customer",
     "Worker": "Worker",
-    "Servync": "Servync"
+    "Servync": "Servync",
+    "Show more details": "Show more details",
+    "Show less": "Show less",
+    "Request": "Request",
+    "Skip": "Skip",
+    "View Profile": "View Profile",
+    "Accept Job": "Accept Job",
+    "Pass": "Pass",
+    "Send Request": "Send Request",
+    "Call": "Call",
+    "Message": "Message",
+    "About": "About",
+    "Reviews": "Reviews",
+    "Gallery": "Gallery",
+    "Services Offered": "Services Offered",
+    "Professional Info": "Professional Info",
+    "Joined:": "Joined:",
+    "Hours:": "Hours:",
+    "Certifications": "Certifications",
+    "jobs completed": "jobs completed",
+    "Last job:": "Last job:",
+    "When:": "When:"
   },
   "fr": {
     "Find Workers": "Trouver des intervenants",
@@ -45,7 +65,28 @@ const translations = {
     "Please log in to view your matches and connect with workers.": "Veuillez vous connecter pour voir vos correspondances et contacter les intervenants.",
     "Customer": "Client",
     "Worker": "Travailleur",
-    "Servync": "Servync"
+    "Servync": "Servync",
+    "Show more details": "Voir plus de détails",
+    "Show less": "Voir moins",
+    "Request": "Demander",
+    "Skip": "Passer",
+    "View Profile": "Voir le profil",
+    "Accept Job": "Accepter la mission",
+    "Pass": "Refuser",
+    "Send Request": "Envoyer la demande",
+    "Call": "Appeler",
+    "Message": "Message",
+    "About": "À propos",
+    "Reviews": "Avis",
+    "Gallery": "Galerie",
+    "Services Offered": "Services proposées",
+    "Professional Info": "Infos pro",
+    "Joined:": "Inscrit(e) :",
+    "Hours:": "Horaires :",
+    "Certifications": "Certifications",
+    "jobs completed": "missions complétées",
+    "Last job:": "Dernière mission :",
+    "When:": "Quand :"
   }
 };
 
