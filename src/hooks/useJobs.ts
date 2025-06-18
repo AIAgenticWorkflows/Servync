@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabaseClient';
+import { supabase } from '../integrations/supabase/client'; // Corrected import path
 import type { Job } from '../types/job'; // Assuming Job type is defined in src/types/job.ts
 
 // Define extraMockJobs array here if it's only used within this hook
