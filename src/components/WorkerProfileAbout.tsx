@@ -1,4 +1,3 @@
-
 import { Card, CardContent } from "@/components/ui/card";
 import { Award, Calendar, CheckCircle, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +13,7 @@ const WorkerProfileAbout = ({ worker }: WorkerProfileAboutProps) => {
   const t = useTranslate();
 
   return (
-    <div> {/* Added a parent div to wrap the new About section and the existing grid */}
+    <div> {/* Outer div */}
       {/* New "About" section */}
       <Card className="mb-6">
         <CardContent className="p-6">
@@ -27,50 +26,51 @@ const WorkerProfileAbout = ({ worker }: WorkerProfileAboutProps) => {
         </CardContent>
       </Card>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <Card>
+      <div className="grid md:grid-cols-2 gap-6"> {/* Grid div */}
+        <Card> {/* Services card */}
           <CardContent className="p-6">
             <h3 className="text-xl font-semibold mb-4">{t('Services Offered')}</h3>
-          <ul className="space-y-2">
-            {worker.services[language].map((service: string, idx: number) => (
-              <li key={idx} className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                {t(service)}
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
+            <ul className="space-y-2">
+              {worker.services[language].map((service: string, idx: number) => (
+                <li key={idx} className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  {t(service)}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardContent className="p-6">
-          <h3 className="text-xl font-semibold mb-4">{t('Professional Info')}</h3>
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-gray-600" />
-              <span className="text-sm text-gray-600">{t.tJoinedDate(worker.joinedDate)}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-gray-600" />
-              <span className="text-sm text-gray-600">{t.tSchedule(worker.workingHours)}</span>
-            </div>
-            <div className="mt-4">
-              <h4 className="font-medium mb-2 flex items-center gap-2">
-                <Award className="w-4 h-4 text-yellow-600" />
-                {t('Certifications')}
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {worker.certifications.map((cert: string, idx: number) => (
-                  <Badge key={idx} variant="outline">
-                    {t(cert)}
-                  </Badge>
-                ))}
+        <Card> {/* Pro info card */}
+          <CardContent className="p-6">
+            <h3 className="text-xl font-semibold mb-4">{t('Professional Info')}</h3>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-gray-600" />
+                <span className="text-sm text-gray-600">{t.tJoinedDate(worker.joinedDate)}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-gray-600" />
+                <span className="text-sm text-gray-600">{t.tSchedule(worker.workingHours)}</span>
+              </div>
+              <div className="mt-4">
+                <h4 className="font-medium mb-2 flex items-center gap-2">
+                  <Award className="w-4 h-4 text-yellow-600" />
+                  {t('Certifications')}
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {worker.certifications.map((cert: string, idx: number) => (
+                    <Badge key={idx} variant="outline">
+                      {t(cert)}
+                    </Badge>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          </CardContent>
+        </Card>
+      </div> {/* Close grid div */}
+    </div> // Close outer div
   );
 };
 
