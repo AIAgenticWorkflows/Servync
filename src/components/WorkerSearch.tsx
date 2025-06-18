@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // Added useEffect
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -20,10 +20,21 @@ const skillKeys = [
 ];
 
 const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [inputText, setInputText] = useState(''); // Renamed from searchTerm for immediate input
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [searchLocation, setSearchLocation] = useState(location);
   const t = useTranslate();
+
+  // Debounce effect for search term, and also reacts to skill/location changes
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      propagateSearch(inputText, selectedSkills, searchLocation);
+    }, 300); // 300ms debounce delay
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [inputText, selectedSkills, searchLocation]); // Re-run if any of these change
 
   // When searching, if user enters a translated skill, map it back to the English key if possible.
   const findKeyByTranslation = (input: string) => {
@@ -42,9 +53,10 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
     onSearchChange(nextTerm, nextSkills, nextLocation);
   };
 
-  const handleSearchChange = (value: string) => {
-    setSearchTerm(value);
-    propagateSearch(value, selectedSkills, searchLocation);
+  // Handles immediate input change for the text field
+  const handleInputChange = (value: string) => {
+    setInputText(value);
+    // Actual search propagation is debounced via useEffect
   };
 
   const toggleSkill = (clickedSkillKeyOrLabel: string) => {
@@ -54,22 +66,24 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
       ? selectedSkills.filter(s => s !== key)
       : [...selectedSkills, key];
     setSelectedSkills(newSkills);
-    propagateSearch(searchTerm, newSkills, searchLocation);
+    // propagateSearch is called by useEffect due to selectedSkills change
   };
 
   const clearSearch = () => {
-    setSearchTerm('');
+    setInputText(''); // Clear immediate input
     setSelectedSkills([]);
     setSearchLocation('');
-    propagateSearch('', [], '');
+    // propagateSearch is called by useEffect due to state changes
+    // For an absolutely immediate clear action, also call it here:
+    onSearchChange('', [], '');
   };
 
   const handleLocationChange = (loc: string) => {
     setSearchLocation(loc);
-    propagateSearch(searchTerm, selectedSkills, loc);
+    // propagateSearch is called by useEffect due to searchLocation change
   };
 
-  const hasActiveFilters = searchTerm || selectedSkills.length > 0 || searchLocation;
+  const hasActiveFilters = inputText || selectedSkills.length > 0 || searchLocation;
 
   return (
     <Card className="p-4 space-y-4">
@@ -81,8 +95,8 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
             id="worker-search"
             type="text"
             placeholder={t("e.g., I want a plumber, need electrician, cleaning help...")}
-            value={searchTerm}
-            onChange={(e) => handleSearchChange(e.target.value)}
+            value={inputText} // Bind value to inputText
+            onChange={(e) => handleInputChange(e.target.value)} // Use new handler
             className="pl-10"
           />
         </div>
@@ -126,8 +140,8 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
 
       {hasActiveFilters && (
         <div className="text-sm text-gray-600 mt-2">
-          {t("Showing workers matching:")} {searchTerm && `"${searchTerm}"`}
-          {searchTerm && (selectedSkills.length > 0 || searchLocation) && ` ${t("and")} `}
+          {t("Showing workers matching:")} {inputText && `"${inputText}"`}
+          {inputText && (selectedSkills.length > 0 || searchLocation) && ` ${t("and")} `}
           {selectedSkills.length > 0 && selectedSkills.map(s => t(s)).join(', ')}
           {(selectedSkills.length > 0 && searchLocation) && ` ${t("and")} `}
           {searchLocation && (<>{t("near")} <span className="font-medium">{searchLocation}</span></>)}

@@ -1,0 +1,96 @@
+import React from 'react';
+import WorkerSearch from '@/components/WorkerSearch';
+import WorkerCard from '@/components/WorkerCard';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button'; // For pagination, if not using custom components
+// Assuming Worker type is defined elsewhere and can be imported if needed for props
+// import type { Worker } from '@/types/worker';
+import type { TFunction } from 'i18next'; // Or your specific t function type
+
+interface BrowseWorkersViewProps {
+  onWorkerSearchChange: (searchTerm: string, selectedSkills: string[], location: string) => void;
+  workerLocation: string; // from useWorkerFilters
+  paginatedWorkers: any[]; // Adjust type if Worker type is available
+  onWorkerSwipe: (direction: 'left' | 'right', workerId: number) => void;
+  totalWorkerPages: number;
+  workerPage: number;
+  setWorkerPage: (page: number) => void;
+  t: TFunction;
+}
+
+const BrowseWorkersView: React.FC<BrowseWorkersViewProps> = ({
+  onWorkerSearchChange,
+  workerLocation,
+  paginatedWorkers,
+  onWorkerSwipe,
+  totalWorkerPages,
+  workerPage,
+  setWorkerPage,
+  t,
+}) => {
+  return (
+    <div className="space-y-4">
+      <WorkerSearch
+        onSearchChange={onWorkerSearchChange}
+        location={workerLocation}
+      />
+
+      <div className="text-center py-2">
+        <p className="text-gray-600">
+          {t('Swipe right to request a worker')}
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        {paginatedWorkers.length > 0 ? (
+          paginatedWorkers.map((worker) => (
+            <WorkerCard
+              key={worker.id}
+              worker={worker}
+              onSwipe={onWorkerSwipe}
+            />
+          ))
+        ) : (
+          <Card className="p-8 text-center">
+            <p className="text-gray-600">{t('No workers match your search')}</p>
+            <p className="text-sm text-gray-500 mt-2">
+              {t('Try adjusting your search terms or clearing filters')}
+            </p>
+          </Card>
+        )}
+        {/* Paging control, only show if >1 page */}
+        {totalWorkerPages > 1 && (
+          <div className="flex justify-center mt-4">
+            <nav className="flex gap-2" aria-label="Pagination">
+              <Button
+                onClick={() => setWorkerPage(Math.max(workerPage - 1, 1))}
+                className={`px-3 py-2 rounded-md ${workerPage === 1 ? "bg-gray-300 text-gray-400 cursor-default" : "bg-white hover:bg-gray-100 text-gray-700"}`}
+                disabled={workerPage === 1}
+              >
+                &lt;
+              </Button>
+              {[...Array(totalWorkerPages)].map((_, i) => (
+                <Button
+                  key={i + 1}
+                  onClick={() => setWorkerPage(i + 1)}
+                  className={`px-3 py-2 rounded-md ${workerPage === i + 1 ? "bg-blue-600 text-white" : "bg-white hover:bg-blue-50 text-blue-600"}`}
+                >
+                  {i + 1}
+                </Button>
+              ))}
+              <Button
+                onClick={() => setWorkerPage(Math.min(workerPage + 1, totalWorkerPages))}
+                className={`px-3 py-2 rounded-md ${workerPage === totalWorkerPages ? "bg-gray-300 text-gray-400 cursor-default" : "bg-white hover:bg-gray-100 text-gray-700"}`}
+                disabled={workerPage === totalWorkerPages}
+              >
+                &gt;
+              </Button>
+            </nav>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BrowseWorkersView;

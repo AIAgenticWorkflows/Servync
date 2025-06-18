@@ -14,10 +14,23 @@ const WorkerProfileAbout = ({ worker }: WorkerProfileAboutProps) => {
   const t = useTranslate();
 
   return (
-    <div className="grid md:grid-cols-2 gap-6">
-      <Card>
+    <div> {/* Added a parent div to wrap the new About section and the existing grid */}
+      {/* New "About" section */}
+      <Card className="mb-6">
         <CardContent className="p-6">
-          <h3 className="text-xl font-semibold mb-4">{t('Services Offered')}</h3>
+          <h2 className="text-2xl font-semibold mb-4">
+            {t('About')} {worker.name}
+          </h2>
+          <p className="text-gray-700 leading-relaxed">
+            {worker.description?.[language] ? t(worker.description[language]) : t('No description available.')}
+          </p>
+        </CardContent>
+      </Card>
+
+      <div className="grid md:grid-cols-2 gap-6">
+        <Card>
+          <CardContent className="p-6">
+            <h3 className="text-xl font-semibold mb-4">{t('Services Offered')}</h3>
           <ul className="space-y-2">
             {worker.services[language].map((service: string, idx: number) => (
               <li key={idx} className="flex items-center gap-2">

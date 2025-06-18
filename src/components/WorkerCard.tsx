@@ -172,10 +172,10 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
         </>
       )}
 
-      {/* Worker Header */}
       <div className="p-4">
+        {/* Section 1: Header/Primary Info */}
         <div className="flex items-start gap-3 mb-3">
-          <div className="relative">
+          <div className="relative flex-shrink-0">
             <img 
               src={worker.avatar} 
               alt={worker.name}
@@ -188,11 +188,8 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
           </div>
           
           <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              <h3 className="text-lg font-semibold text-gray-900">{worker.name}</h3>
-            </div>
-            
-            <div className="flex items-center gap-3 text-sm text-gray-600 mb-2">
+            <h3 className="text-lg font-semibold text-gray-900 mb-0.5">{worker.name}</h3>
+            <div className="flex items-center gap-2 text-sm text-gray-600 mb-0.5">
               <div className="flex items-center gap-1">
                 <Star className="w-4 h-4 text-yellow-500 fill-current" />
                 <span className="font-medium">{worker.rating}</span>
@@ -200,75 +197,76 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
               <span>•</span>
               <span>{worker.completedJobs} {t("jobs completed")}</span>
             </div>
-
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <MapPin className="w-4 h-4" />
+            <div className="flex items-center gap-1.5 text-sm text-gray-600">
+              <MapPin className="w-4 h-4 flex-shrink-0" />
               <span>{worker.location}</span>
-              <span>•</span>
+              <span className="text-gray-400">•</span>
               <span className="font-medium text-green-600">{worker.distance}</span>
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-right flex-shrink-0">
             <div className="text-lg font-bold text-gray-900">{worker.hourlyRate}</div>
           </div>
         </div>
 
-        {/* Skills */}
-        <div className="flex flex-wrap gap-2 mb-3">
-          {worker.skills && worker.skills.map((skill: string, i: number) => (
-            <Badge key={i}
-              variant="outline"
-              className={`text-xs ${getSkillColor(skill)}`}
-            >
-              {t(skill)}
-            </Badge>
-          ))}
-        </div>
-
-        {/* Last Job */}
-        <div className="text-sm text-gray-600 mb-2">
-          {worker.lastJob && (
-            <>
-              <span className="font-medium">{t('Last job:')}</span>{' '}
-              {
-                // Attempt to split lastJob if pattern is "<desc> - <time ago>", to translate separately.
-                (() => {
-                  const [desc, when] = worker.lastJob.split(' - ');
-                  return (
-                    <>
-                      <span>{t(desc?.trim() || "")}</span>
-                      {when && <span> - {when}</span>}
-                    </>
-                  );
-                })()
-              }
-            </>
-          )}
-        </div>
-
-        {isExpanded && (
-          <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <Clock className="w-4 h-4" />
-              {worker.responseTime}
-            </div>
+        {/* Section 2: Skills/Badges */}
+        {worker.skills && worker.skills.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            {worker.skills.map((skill: string, i: number) => (
+              <Badge key={i}
+                variant="outline"
+                className={`text-xs ${getSkillColor(skill)}`}
+              >
+                {t(skill)}
+              </Badge>
+            ))}
           </div>
         )}
 
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsExpanded(!isExpanded);
-          }}
-          className="text-blue-600 p-0 h-auto mb-4"
-        >
-          {isExpanded ? t('Show less') : t('Show more details')}
-        </Button>
+        {/* Section 3: Descriptive Text (Last Job) */}
+        {worker.lastJob && (
+          <div className="text-sm text-gray-600 mb-3">
+            <span className="font-medium">{t('Last job:')}</span>{' '}
+            {
+              (() => {
+                const [desc, when] = worker.lastJob.split(' - ');
+                return (
+                  <>
+                    <span>{t(desc?.trim() || "")}</span>
+                    {when && <span className="text-gray-500"> - {when}</span>}
+                  </>
+                );
+              })()
+            }
+          </div>
+        )}
 
-        {/* Action Buttons */}
+        {/* Section 4: Expandable Content */}
+        <div className="mb-3">
+          {isExpanded && (
+            <div className="p-3 bg-gray-50 rounded-lg mb-2">
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <Clock className="w-4 h-4" />
+                {worker.responseTime}
+              </div>
+              {/* Add more details here if needed in the future */}
+            </div>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent card click/drag
+              setIsExpanded(!isExpanded);
+            }}
+            className="text-blue-600 p-0 h-auto hover:bg-transparent"
+          >
+            {isExpanded ? t('Show less') : t('Show more details')}
+          </Button>
+        </div>
+
+        {/* Section 5: Action Buttons */}
         <div className="flex gap-3">
           <Button 
             variant="outline"

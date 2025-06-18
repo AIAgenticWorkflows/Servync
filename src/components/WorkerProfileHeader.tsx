@@ -80,10 +80,6 @@ const WorkerProfileHeader = ({ worker, onContact }: WorkerProfileHeaderProps) =>
           ))}
         </div>
 
-        <p className="text-gray-700 mb-6">
-          {worker.description[language]}
-        </p>
-
         <div className="flex flex-col sm:flex-row gap-3">
           <Button 
             onClick={onContact}
