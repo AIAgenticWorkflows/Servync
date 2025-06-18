@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // Import useEffect
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,8 @@ import WorkerProfileHeader from '@/components/WorkerProfileHeader';
 import WorkerProfileAbout from '@/components/WorkerProfileAbout';
 import WorkerProfileReviews from '@/components/WorkerProfileReviews';
 import WorkerProfileGallery from '@/components/WorkerProfileGallery';
+import SkeletonProfileHeader from '@/components/ui/SkeletonProfileHeader'; // Import SkeletonProfileHeader
+import { Skeleton } from '@/components/ui/skeleton'; // Import Skeleton for tab/content placeholders
 
 // Mock worker data - now includes both English and French
 const mockWorkers = {
@@ -167,14 +169,55 @@ const WorkerProfile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'about' | 'reviews' | 'gallery'>('about');
+  const [profileLoading, setProfileLoading] = useState(true); // Added profileLoading state
   const t = useTranslate();
   const { language } = useLanguage();
 
   const worker = mockWorkers[workerId as keyof typeof mockWorkers];
 
-  if (!worker) {
+  useEffect(() => {
+    // Simulate data fetching
+    const timer = setTimeout(() => {
+      setProfileLoading(false);
+    }, 750); // Simulate 0.75 second load time
+    return () => clearTimeout(timer);
+  }, [workerId]); // Rerun if workerId changes, though mock data is sync
+
+  if (profileLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50">
+        {/* Header (Back button) */}
+        <div className="bg-white shadow-sm border-b">
+          <div className="max-w-4xl mx-auto px-4 py-4">
+            <Button variant="ghost" className="flex items-center gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              {t('Back')}
+            </Button>
+          </div>
+        </div>
+        <div className="max-w-4xl mx-auto px-4 py-6">
+          <SkeletonProfileHeader />
+          {/* Tabs Skeleton */}
+          <div className="mb-6">
+            <div className="flex border-b">
+              <Skeleton className="h-10 w-24 mr-2 rounded-t-md" />
+              <Skeleton className="h-10 w-24 mr-2 rounded-t-md" />
+              <Skeleton className="h-10 w-24 rounded-t-md" />
+            </div>
+          </div>
+          {/* Content Area Skeleton */}
+          <div className="space-y-4">
+            <Skeleton className="h-40 w-full rounded-md" />
+            <Skeleton className="h-20 w-full rounded-md" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!worker) { // This check now happens after profileLoading is false
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center"> {/* Changed background */}
         <Card className="p-8 text-center">
           <h2 className="text-xl font-semibold mb-4">Worker Not Found</h2>
           <Button onClick={() => navigate('/')}>Back to Home</Button>
@@ -191,7 +234,7 @@ const WorkerProfile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50">
+    <div className="min-h-screen bg-slate-50"> {/* Changed background */}
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-4xl mx-auto px-4 py-4">

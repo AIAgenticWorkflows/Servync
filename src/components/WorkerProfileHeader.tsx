@@ -39,8 +39,8 @@ const WorkerProfileHeader = ({ worker, onContact }: WorkerProfileHeaderProps) =>
             <CheckCircle className="absolute -bottom-2 -right-2 w-8 h-8 text-green-500 bg-white rounded-full p-1" />
           )}
         </div>
-        <Badge variant="secondary" className="mb-2">
-          <Users className="w-3 h-3 mr-1" />
+        <Badge variant="secondary" className="mb-2 flex items-center"> {/* Added flex items-center for better alignment if icon size changes text flow */}
+          <Users className="w-4 h-4 mr-1" /> {/* Changed w-3 h-3 to w-4 h-4 */}
           {worker.completedJobs} {t('jobs completed')}
         </Badge>
       </div>
@@ -79,10 +79,6 @@ const WorkerProfileHeader = ({ worker, onContact }: WorkerProfileHeaderProps) =>
             </Badge>
           ))}
         </div>
-
-        <p className="text-gray-700 mb-6">
-          {worker.description[language]}
-        </p>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <Button 

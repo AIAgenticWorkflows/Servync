@@ -109,22 +109,51 @@ const JobPreferences = ({
                 <Badge
                   key={categoryKey}
                   variant={selectedCategories.includes(categoryKey) ? "default" : "outline"}
-                  className={`cursor-pointer ${selectedCategories.includes(categoryKey) ? "bg-blue-100 text-blue-800" : ""}`}
+                  className={`cursor-pointer ${
+                    selectedCategories.includes(categoryKey)
+                      ? "bg-blue-100 text-blue-800 hover:bg-blue-200 dark:hover:bg-blue-700" // Selected hover
+                      : "hover:bg-gray-100 dark:hover:bg-gray-800" // Unselected hover
+                  }`}
                   onClick={() => toggleCategory(categoryKey)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      toggleCategory(categoryKey);
+                    }
+                  }}
+                  tabIndex={0}
+                  role="button"
                 >
                   {t(categoryKey)}
                 </Badge>
               ))}
               {categoryInput &&
                 !CATEGORIES.some(
-                  cat => t(cat).toLowerCase() === categoryInput.toLowerCase()
-                ) && (
+                  // Ensure we use the translated category for comparison if `cat` is a key
+                  (cat) => t(cat).toLowerCase() === categoryInput.trim().toLowerCase() || cat.toLowerCase() === categoryInput.trim().toLowerCase()
+                ) && !selectedCategories.includes(findKeyByTranslation(categoryInput)) && ( // Also check if the (potentially mapped) custom input is already selected
                   <Badge
-                    variant={selectedCategories.includes(categoryInput) ? "default" : "outline"}
-                    className="cursor-pointer border-dashed border-blue-400 text-blue-800"
-                    onClick={() => toggleCategory(categoryInput)}
+                    variant={"outline"} // Keep outline to indicate it's not yet a "solid" category from the main list
+                    className="cursor-pointer border-dashed border-blue-400 text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/50 hover:text-blue-800"
+                    onClick={() => {
+                      const keyToAdd = findKeyByTranslation(categoryInput.trim()); // Ensure we add the canonical key if it matches one
+                      if (keyToAdd) { // Add only if non-empty after trim
+                        toggleCategory(keyToAdd);
+                        setCategoryInput(""); // Clear input after adding
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        const keyToAdd = findKeyByTranslation(categoryInput.trim());
+                        if (keyToAdd) {
+                          toggleCategory(keyToAdd);
+                          setCategoryInput("");
+                        }
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
                   >
-                    + {categoryInput}
+                    + {categoryInput.trim()}
                   </Badge>
                 )}
             </div>
