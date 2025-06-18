@@ -1,6 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react'; // useEffect removed
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+// Import custom hooks
+import { useAuth } from '@/hooks/useAuth';
+import { useJobs } from '@/hooks/useJobs';
+import { useWorkerFilters } from '@/hooks/useWorkerFilters';
+import { useSwipe } from '@/hooks/useSwipe'; // Import useSwipe hook
 import { Badge } from '@/components/ui/badge';
 import ServiceCard from '@/components/ServiceCard';
 import WorkerCard from '@/components/WorkerCard';
@@ -11,7 +16,7 @@ import PostJobModal from '@/components/PostJobModal';
 import WorkerProfileEditButton from "@/components/WorkerProfileEditButton";
 import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { User } from '@supabase/supabase-js';
+// import { User } from '@supabase/supabase-js'; // User type from useAuth is used
 import { useToast } from '@/hooks/use-toast';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslate } from '@/utils/translate';
@@ -19,231 +24,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { User as UserIcon } from 'lucide-react'; // alias the icon import
 import NavCTAButtons from "@/components/NavCTAButtons"; // NEW
 
+// Import View Components
+import BrowseWorkersView from '@/components/views/BrowseWorkersView';
+import BrowseJobsView from '@/components/views/BrowseJobsView';
+
 const Index = () => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [userType, setUserType] = useState<'customer' | 'worker'>('customer');
-  const [currentView, setCurrentView] = useState<'browse' | 'matches' | 'my-jobs'>('browse');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(['Plumbing', 'Electrical', 'Cleaning', 'Handyman']);
-  const [workerSearchTerm, setWorkerSearchTerm] = useState('');
-  const [workerSelectedSkills, setWorkerSelectedSkills] = useState<string[]>([]);
-  const [swipedJobs, setSwipedJobs] = useState<number[]>([]);
-  const [swipedWorkers, setSwipedWorkers] = useState<number[]>([]);
-  const [realJobs, setRealJobs] = useState<any[]>([]);
-  const [jobPrefLocation, setJobPrefLocation] = useState<string>(""); // New state for job preference location
-  const [workerLocation, setWorkerLocation] = useState(""); // state for location filter
-  const [showProfileModal, setShowProfileModal] = useState(false);
-  const [workerPage, setWorkerPage] = useState(1);
-  const workersPerPage = 3; // how many workers per page
-  const { toast } = useToast();
-  const t = useTranslate();
+  const { user, loading } = useAuth(); // useAuth hook
+  const { realJobs, fetchJobs: fetchJobsFromHook } = useJobs(); // useJobs hook, aliasing fetchJobs
+  const t = useTranslate(); // t function needs to be defined before useWorkerFilters if passed to it
 
-  // ADDITIONAL MOCK JOBS for testing and pagination
-  const extraMockJobs = [
-    {
-      id: 201,
-      title: "Fix leaking kitchen sink",
-      location: "Rose Hill",
-      price: "Rs 1200",
-      duration: "2 hours",
-      category: "Plumbing",
-      description: "The kitchen sink is leaking and needs urgent fixing.",
-      media_urls: [],
-      urgency: "Urgent",
-      date_time: "Tuesday 4pm"
-    },
-    {
-      id: 202,
-      title: "Paint bedroom",
-      location: "Vacoas",
-      price: "Rs 4500",
-      duration: "6 hours",
-      category: "Handyman",
-      description: "Repaint a medium-sized bedroom. Paint and materials provided.",
-      media_urls: [],
-      urgency: "Flexible",
-      date_time: "Saturday"
-    },
-    {
-      id: 203,
-      title: "Install solar water heater",
-      location: "Quatre Bornes",
-      price: "Rs 8000",
-      duration: "1 day",
-      category: "Electrical",
-      description: "Need a qualified electrician to install a solar water heater.",
-      media_urls: [],
-      urgency: "Within 1 week",
-      date_time: "Next Monday"
-    },
-    {
-      id: 204,
-      title: "Deep clean office",
-      location: "Port Louis",
-      price: "Rs 3500",
-      duration: "4 hours",
-      category: "Cleaning",
-      description: "Full deep cleaning of a small office space, including carpet.",
-      media_urls: [],
-      urgency: "Flexible",
-      date_time: "Friday morning"
-    },
-    {
-      id: 205,
-      title: "Fix garden fence",
-      location: "Curepipe",
-      price: "Rs 2500",
-      duration: "5 hours",
-      category: "Handyman",
-      description: "Several fence posts need to be repaired or replaced.",
-      media_urls: [],
-      urgency: "Not urgent",
-      date_time: "End of month"
-    },
-    {
-      id: 206,
-      title: "Replace bathroom lights",
-      location: "Phoenix",
-      price: "Rs 600",
-      duration: "45 min",
-      category: "Electrical",
-      description: "Replace two broken lights and check wiring.",
-      media_urls: [],
-      urgency: "Soon",
-      date_time: "Tomorrow evening"
-    },
-    {
-      id: 207,
-      title: "Move furniture",
-      location: "Ebene",
-      price: "Rs 2000",
-      duration: "3 hours",
-      category: "Handyman",
-      description: "Assistance needed to move furniture between rooms.",
-      media_urls: [],
-      urgency: "Flexible",
-      date_time: "This weekend"
-    },
-    {
-      id: 208,
-      title: "Spring clean apartment",
-      location: "Rose Hill",
-      price: "Rs 2500",
-      duration: "5 hours",
-      category: "Cleaning",
-      description: "Full spring cleaning of two bedroom apartment.",
-      media_urls: [],
-      urgency: "Flexible",
-      date_time: "Next week"
-    },
-    {
-      id: 209,
-      title: "Install light fixtures",
-      location: "Curepipe",
-      price: "Rs 1200",
-      duration: "1 hour",
-      category: "Electrical",
-      description: "Install new light fixtures in 3 rooms.",
-      media_urls: [],
-      urgency: "Flexible",
-      date_time: "Wednesday"
-    },
-    {
-      id: 210,
-      title: "Mow lawn",
-      location: "Vacoas",
-      price: "Rs 700",
-      duration: "1 hour",
-      category: "Handyman",
-      description: "Need lawn mowing and some basic gardening.",
-      media_urls: [],
-      urgency: "Not urgent",
-      date_time: "This Friday"
-    },
-  ];
-
-  useEffect(() => {
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
-
-    // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    // Fetch real jobs from database
-    fetchJobs();
-  }, []);
-
-  const fetchJobs = async () => {
-    const { data, error } = await supabase
-      .from('jobs')
-      .select('*')
-      .eq('status', 'active')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('Error fetching jobs:', error);
-      // If DB call fails, fall back to mock data to allow UI development
-      setRealJobs([...extraMockJobs]);
-    } else {
-      // Add mock jobs (unless there are collisions)
-      // Prioritize unique IDs to not clash with real DB jobs (DB should use UUID)
-      setRealJobs([...(data || []), ...extraMockJobs]);
-    }
-  };
-
-  const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      toast({
-        title: "Error",
-        description: "Failed to log out. Please try again.",
-        variant: "destructive",
-      });
-    } else {
-      toast({
-        title: "Success",
-        description: "Logged out successfully.",
-      });
-    }
-  };
-
-  const handleMatchesClick = () => {
-    if (!user) {
-      toast({
-        title: "Login Required",
-        description: "Please log in to view your matches.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setCurrentView('matches');
-  };
-
-  const handleMyJobsClick = () => {
-    if (!user) {
-      toast({
-        title: "Login Required",
-        description: "Please log in to view your jobs.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setCurrentView('my-jobs');
-  };
-
-  // Mock data for workers (keeping existing mock data)
+  // Mock data for workers (remains here for now, passed to hook)
   const mockWorkers = [
     {
       id: 1,
@@ -348,248 +138,111 @@ const Index = () => {
     // Add more as needed...
   ];
 
-  // Mapping from city names to countries for location search
-  const cityToCountry: Record<string, string> = {
-    "quatre bornes": "mauritius",
-    "curepipe": "mauritius",
-    "phoenix": "mauritius",
-    // Add more as you expand!
-  };
+  const {
+    workerSearchTerm,
+    // setWorkerSearchTerm, // Not directly used in Index.tsx if WorkerSearch handles its own state via onSearchChange
+    workerSelectedSkills,
+    // setWorkerSelectedSkills, // Same as above
+    workerLocation,
+    // setWorkerLocation, // Same as above
+    handleWorkerSearch,
+    filteredWorkers: filteredWorkersFromHook
+  } = useWorkerFilters(mockWorkers, t);
 
-  const skillKeys = [
-    "Plumbing", "Electrical", "Cleaning", "Handyman", "Gardening", 
-    "Painting", "Moving", "Carpentry", "Solar Installation", "HVAC"
-  ];
+  const {
+    swipedJobs,
+    swipedWorkers,
+    handleJobSwipe,
+    handleWorkerSwipe
+  } = useSwipe(); // Initialize useSwipe hook
 
-  // Helper mappings for text -> skill keys
-  // Add common synonyms and profession words that map to skillKeys
-  const professionToSkill: Record<string, string> = {
-    // --- ENGLISH ---
-    plumber: "Plumbing",
-    plumbing: "Plumbing",
-    electrician: "Electrical",
-    cleaning: "Cleaning",
-    cleaner: "Cleaning",
-    handyman: "Handyman",
-    gardener: "Gardening",
-    gardening: "Gardening",
-    painter: "Painting",
-    painting: "Painting",
-    mover: "Moving",
-    move: "Moving",
-    moving: "Moving",
-    carpenter: "Carpentry",
-    carpentry: "Carpentry",
-    "solar installer": "Solar Installation",
-    "solar installation": "Solar Installation",
-    hvac: "HVAC",
-    "ac repair": "HVAC",
-    cook: "Cooking",
-    cooking: "Cooking",
-    // --- FRENCH ---
-    plombier: "Plumbing",
-    plomberie: "Plumbing",
-    "réparer": "Handyman",
-    "réparation": "Handyman",
-    électricien: "Electrical",
-    électricité: "Electrical",
-    nettoyer: "Cleaning",
-    nettoyage: "Cleaning",
-    femme_de_menage: "Cleaning",
-    "femme de ménage": "Cleaning",
-    jardinier: "Gardening",
-    jardinage: "Gardening",
-    peindre: "Painting",
-    peinture: "Painting",
-    peintre: "Painting",
-    déménager: "Moving",
-    "déménagement": "Moving",
-    déplacer: "Moving",
-    menuisier: "Carpentry",
-    menuiserie: "Carpentry",
-    "installation solaire": "Solar Installation",
-    solaire: "Solar Installation",
-    "installer panneaux": "Solar Installation",
-    cvc: "HVAC",
-    "climatisation": "HVAC",
-    "réparer clim": "HVAC",
-    cuisinier: "Cooking",
-    cuisiner: "Cooking",
-    cuisine: "Cooking",
-  };
+  const [userType, setUserType] = useState<'customer' | 'worker'>('customer');
+  const [currentView, setCurrentView] = useState<'browse' | 'matches' | 'my-jobs'>('browse');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(['Plumbing', 'Electrical', 'Cleaning', 'Handyman']);
+  // workerSearchTerm, workerSelectedSkills, workerLocation states are now from useWorkerFilters
+  // swipedJobs and swipedWorkers states are now from useSwipe hook
+  // const [realJobs, setRealJobs] = useState<any[]>([]); // realJobs is now from useJobs
+  const [jobPrefLocation, setJobPrefLocation] = useState<string>(""); // New state for job preference location
+  // workerLocation state is now from useWorkerFilters
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [workerPage, setWorkerPage] = useState(1);
+  const workersPerPage = 3; // how many workers per page
+  const { toast } = useToast();
+  // t is already defined above
 
-  const handleWorkerSearch = (searchTerm: string, selectedSkills: string[], location: string) => {
-    setWorkerSearchTerm(searchTerm);
-    setWorkerSelectedSkills(selectedSkills);
-    setWorkerLocation(location);
-  };
+  // useEffect for auth state listener is removed (now in useAuth.ts)
+  // useEffect for fetching jobs is removed (now in useJobs.ts)
+  // fetchJobs function is removed (now in useJobs.ts)
+  // extraMockJobs array is removed (now in useJobs.ts)
+  // workerSearchTerm, workerSelectedSkills, workerLocation states are now from useWorkerFilters hook.
+  // handleWorkerSearch function is now from useWorkerFilters hook.
+  // filterWorkers, extractSkillKeyFromSentence, skillKeys, professionToSkill, cityToCountry are moved to useWorkerFilters hook.
 
-  // Updated to allow broader location matching by tokenizing location strings:
-  // If any word in search location appears in worker location (or vice versa), it's considered a match
-  const filterWorkers = (workers: any[]) => {
-    // Helper to find if the search text matches a known skill
-    const canonicalSkillKeys = [...skillKeys];
-
-    // Improved: semantic mapping from sentence to skill, using the above dictionary and combined logic
-    const extractSkillKeyFromSentence = (sentence: string): string | null => {
-      const lower = sentence.toLowerCase();
-
-      // Try to find explicit profession/skill words as full phrase (as before)
-      for (const prof in professionToSkill) {
-        const re = new RegExp(`\\b${prof}\\b`, "i");
-        if (re.test(lower)) {
-          return professionToSkill[prof];
-        }
-      }
-      // Try to find canonical skill in sentence (as before)
-      for (const key of canonicalSkillKeys) {
-        if (
-          lower.includes(key.toLowerCase()) ||
-          lower.includes(t(key).toLowerCase())
-        ) {
-          return key;
-        }
-      }
-      // New: check individual words for mapping to either professionToSkill or canonical skill
-      const words = lower.split(/[\s,;.]+/);
-      for (const word of words) {
-        // First, check profession/synonym mapping
-        for (const prof in professionToSkill) {
-          if (
-            prof === word || // match exact word
-            prof.replace(/s$/, "") === word.replace(/s$/, "")
-          ) {
-            return professionToSkill[prof];
-          }
-        }
-        // Then, check canonical skills by word
-        for (const key of canonicalSkillKeys) {
-          if (
-            key.toLowerCase() === word ||
-            key.toLowerCase().replace(/s$/, "") === word.replace(/s$/, "") ||
-            t(key).toLowerCase() === word ||
-            t(key).toLowerCase().replace(/s$/, "") === word.replace(/s$/, "")
-          ) {
-            return key;
-          }
-        }
-      }
-      return null;
-    };
-
-    // Determine if search term matches a known skill
-    const mappedSkillFromText = workerSearchTerm ? extractSkillKeyFromSentence(workerSearchTerm) : null;
-    if (workerSearchTerm) {
-      console.log('Search term:', workerSearchTerm, 'Mapped skill:', mappedSkillFromText);
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to log out. Please try again.",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Success",
+        description: "Logged out successfully.",
+      });
     }
-
-    const filtered = workers.filter(worker => {
-      // If no search criteria, show all workers
-      if (
-        !workerSearchTerm &&
-        workerSelectedSkills.length === 0 &&
-        !workerLocation
-      ) {
-        return true;
-      }
-
-      // Search term logic: if it maps to a skill, match if worker has it
-      let searchMatch = true;
-      if (workerSearchTerm) {
-        if (mappedSkillFromText) {
-          // The text is interpreted as a skill
-          const hasSkill = worker.skills.some(
-            (workerSkill: string) =>
-              workerSkill.toLowerCase() === mappedSkillFromText.toLowerCase() ||
-              workerSkill.toLowerCase().includes(mappedSkillFromText.toLowerCase())
-          );
-          if (!hasSkill) {
-            console.log(`[MISMATCH] ${worker.name} does not have skill`, mappedSkillFromText, 'skills:', worker.skills);
-          }
-          searchMatch = hasSkill;
-        } else {
-          // Fallback to default substring logic for name/skills
-          searchMatch =
-            worker.skills.some((skill: string) =>
-              skill.toLowerCase().includes(workerSearchTerm.toLowerCase())
-            ) ||
-            worker.name.toLowerCase().includes(workerSearchTerm.toLowerCase());
-        }
-      }
-
-      const skillsToCheck = [...workerSelectedSkills];
-      // If search term mapped to a skill, pretend it was also selected as a skill
-      if (mappedSkillFromText && !skillsToCheck.includes(mappedSkillFromText)) {
-        skillsToCheck.push(mappedSkillFromText);
-      }
-
-      const skillsMatch =
-        skillsToCheck.length === 0 ||
-        skillsToCheck.some(selectedSkill =>
-          worker.skills.some(
-            (workerSkill: string) =>
-              workerSkill.toLowerCase() === selectedSkill.toLowerCase() ||
-              workerSkill.toLowerCase().includes(selectedSkill.toLowerCase())
-          )
-        );
-
-      let locationMatch = true;
-      if (workerLocation) {
-        const workerLocStr = (worker.location || "").toLowerCase();
-        const searchLocStr = workerLocation.toLowerCase().trim();
-
-        locationMatch =
-          workerLocStr.includes(searchLocStr) || searchLocStr.includes(workerLocStr);
-
-        const mappedCountry = cityToCountry[workerLocStr] || '';
-        if (!locationMatch && mappedCountry && mappedCountry === searchLocStr) {
-          locationMatch = true;
-        }
-        if (
-          !locationMatch &&
-          Object.keys(cityToCountry).some(
-            city => city === searchLocStr && workerLocStr === city
-          )
-        ) {
-          locationMatch = true;
-        }
-      }
-
-      const result = searchMatch && skillsMatch && locationMatch;
-      if (result) {
-        console.log(`[MATCH] Worker: ${worker.name}`);
-      }
-      return result;
-    });
-    console.log('Filtered workers:', filtered.map(w => w.name));
-    return filtered;
   };
+
+  const handleMatchesClick = () => {
+    if (!user) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to view your matches.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setCurrentView('matches');
+  };
+
+  const handleMyJobsClick = () => {
+    if (!user) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to view your jobs.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setCurrentView('my-jobs');
+  };
+
+  // The mockWorkers array is defined above where useWorkerFilters is initialized.
+  // This redundant declaration will be removed.
 
   // Filtering jobs uses English keys (selectedCategories -> job.category)
   // Show all jobs if no categories are selected
+  // swipedJobs is now from useSwipe()
   const filteredJobs = realJobs.filter(job =>
     (selectedCategories.length === 0 || selectedCategories.includes(job.category)) &&
     !swipedJobs.includes(job.id)
   );
 
-  const availableWorkers = filterWorkers(mockWorkers.filter(worker => !swipedWorkers.includes(worker.id)));
+  // availableWorkers now uses filteredWorkersFromHook and then applies swipedWorkers filter
+  // swipedWorkers is now from useSwipe()
+  const availableWorkers = filteredWorkersFromHook.filter(worker => !swipedWorkers.includes(worker.id));
 
-  const handleJobSwipe = (direction: 'left' | 'right', jobId: number) => {
-    setSwipedJobs(prev => [...prev, jobId]);
-  };
-
-  const handleWorkerSwipe = (direction: 'left' | 'right', workerId: number) => {
-    setSwipedWorkers(prev => [...prev, workerId]);
-  };
+  // handleJobSwipe and handleWorkerSwipe are now from useSwipe()
 
   // Logic to handle paged workers display for customers
   const paginatedWorkers = (() => {
-    const all = filterWorkers(mockWorkers.filter(worker => !swipedWorkers.includes(worker.id)));
+    const all = availableWorkers; // Use the new availableWorkers list
     const start = (workerPage - 1) * workersPerPage;
     return all.slice(start, start + workersPerPage);
   })();
 
-  const totalFilteredWorkers = filterWorkers(mockWorkers.filter(worker => !swipedWorkers.includes(worker.id))).length;
+  const totalFilteredWorkers = availableWorkers.length; // Use the length of the new availableWorkers list
   const totalWorkerPages = Math.max(Math.ceil(totalFilteredWorkers / workersPerPage), 1);
 
   if (loading) {
@@ -674,131 +327,41 @@ const Index = () => {
           onMatchesClick={handleMatchesClick}
           onMyJobsClick={handleMyJobsClick}
           showPostJob={user && userType === "customer" && currentView !== "matches"}
-          onPostJobClick={fetchJobs}
+          onPostJobClick={fetchJobsFromHook} // Changed to fetchJobsFromHook
         />
       </div>
 
       {/* Content */}
       <div className="max-w-md mx-auto px-4 pb-8">
         {currentView === 'browse' ? (
-          <div className="space-y-4">
-            {/* Worker Search for Customers */}
-            {userType === 'customer' && (
-              <WorkerSearch 
-                onSearchChange={handleWorkerSearch}
-                location={workerLocation}
-              />
-            )}
-
-            {/* Job Preferences for Workers */}
-            {userType === 'worker' && (
-              <JobPreferences
-                selectedCategories={selectedCategories}
-                onCategoriesChange={setSelectedCategories}
-                location={jobPrefLocation}
-                onLocationChange={setJobPrefLocation}
-              />
-            )}
-
-            <div className="text-center py-2">
-              <p className="text-gray-600">
-                {userType === 'customer' 
-                  ? t('Swipe right to request a worker') 
-                  : t('Swipe right to accept a job')
-                }
-              </p>
-            </div>
-            
-            {userType === 'customer' ? (
-              <div className="space-y-4">
-                {paginatedWorkers.length > 0 ? (
-                  paginatedWorkers.map((worker) => (
-                    <WorkerCard 
-                      key={worker.id} 
-                      worker={worker} 
-                      onSwipe={handleWorkerSwipe}
-                    />
-                  ))
-                ) : (
-                  <Card className="p-8 text-center">
-                    <p className="text-gray-600">{t('No workers match your search')}</p>
-                    <p className="text-sm text-gray-500 mt-2">
-                      {t('Try adjusting your search terms or clearing filters')}
-                    </p>
-                  </Card>
-                )}
-                {/* Paging control, only show if >1 page */}
-                {totalWorkerPages > 1 && (
-                  <div className="flex justify-center mt-4">
-                    <nav className="flex gap-2" aria-label="Pagination">
-                      <button
-                        onClick={() => setWorkerPage(Math.max(workerPage - 1, 1))}
-                        className={`px-3 py-2 rounded-md ${workerPage === 1 ? "bg-gray-300 text-gray-400 cursor-default" : "bg-white hover:bg-gray-100 text-gray-700"}`}
-                        disabled={workerPage === 1}
-                      >
-                        &lt;
-                      </button>
-                      {[...Array(totalWorkerPages)].map((_, i) => (
-                        <button
-                          key={i + 1}
-                          onClick={() => setWorkerPage(i + 1)}
-                          className={`px-3 py-2 rounded-md ${workerPage === i + 1 ? "bg-blue-600 text-white" : "bg-white hover:bg-blue-50 text-blue-600"}`}
-                        >
-                          {i + 1}
-                        </button>
-                      ))}
-                      <button
-                        onClick={() => setWorkerPage(Math.min(workerPage + 1, totalWorkerPages))}
-                        className={`px-3 py-2 rounded-md ${workerPage === totalWorkerPages ? "bg-gray-300 text-gray-400 cursor-default" : "bg-white hover:bg-gray-100 text-gray-700"}`}
-                        disabled={workerPage === totalWorkerPages}
-                      >
-                        &gt;
-                      </button>
-                    </nav>
-                  </div>
-                )}
-              </div>
-            ) : (
-              // Worker View
-              // Display available jobs based on selected categories
-              // No paging for jobs (not needed for now)
-              <div className="space-y-4">
-                {filteredJobs.length > 0 ? (
-                  filteredJobs.map((job) => (
-                    <ServiceCard 
-                      key={job.id} 
-                      job={{
-                        id: job.id,
-                        title: job.title,
-                        location: job.location || '',
-                        price: job.price || '',
-                        duration: job.duration || '',
-                        category: job.category,
-                        description: job.description || '',
-                        images: job.media_urls || [],
-                        urgency: job.urgency,
-                        dateTime: job.date_time || ''
-                      }} 
-                      onSwipe={handleJobSwipe}
-                    />
-                  ))
-                ) : (
-                  <Card className="p-8 text-center">
-                    <p className="text-gray-600">{t('No jobs match your preferences')}</p>
-                    <p className="text-sm text-gray-500 mt-2">
-                      {t('Try adjusting your job preferences above')}
-                    </p>
-                  </Card>
-                )}
-              </div>
-            )}
-          </div>
+          userType === 'customer' ? (
+            <BrowseWorkersView
+              onWorkerSearchChange={handleWorkerSearch}
+              workerLocation={workerLocation}
+              paginatedWorkers={paginatedWorkers}
+              onWorkerSwipe={handleWorkerSwipe}
+              totalWorkerPages={totalWorkerPages}
+              workerPage={workerPage}
+              setWorkerPage={setWorkerPage}
+              t={t}
+            />
+          ) : ( // userType === 'worker'
+            <BrowseJobsView
+              selectedCategories={selectedCategories}
+              onCategoriesChange={setSelectedCategories}
+              jobPrefLocation={jobPrefLocation}
+              onJobPrefLocationChange={setJobPrefLocation}
+              filteredJobs={filteredJobs}
+              onJobSwipe={handleJobSwipe}
+              t={t}
+            />
+          )
         ) : currentView === 'my-jobs' ? (
           user ? (
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">{t('My Jobs')}</h3>
-              {realJobs
-                .filter(job => job.customer_id === user.id)
+              {realJobs // realJobs from useJobs hook
+                .filter(job => job.user_id === user.id) // Changed to job.user_id
                 .map((job) => (
                   <Card key={job.id} className="p-4">
                     <div className="flex justify-between items-start mb-2">
