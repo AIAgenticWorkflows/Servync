@@ -5,18 +5,15 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useJobs } from '@/hooks/useJobs';
 import { useWorkerFilters } from '@/hooks/useWorkerFilters';
-import { useSwipe } from '@/hooks/useSwipe'; // Import useSwipe hook
+import { useSwipe } from '@/hooks/useSwipe';
 import { Badge } from '@/components/ui/badge';
 import ServiceCard from '@/components/ServiceCard';
 import WorkerCard from '@/components/WorkerCard';
-import JobPreferences from '@/components/JobPreferences';
 import WorkerSearch from '@/components/WorkerSearch';
 import MatchesDashboard from '@/components/MatchesDashboard';
-import PostJobModal from '@/components/PostJobModal';
 import WorkerProfileEditButton from "@/components/WorkerProfileEditButton";
-import { Users, Briefcase, Heart, LogOut } from 'lucide-react';
+import { Users, Briefcase, Heart, LogOut, Loader2 } from 'lucide-react'; // Added Loader2
 import { supabase } from '@/integrations/supabase/client';
-// import { User } from '@supabase/supabase-js'; // User type from useAuth is used
 import { useToast } from '@/hooks/use-toast';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslate } from '@/utils/translate';
@@ -29,9 +26,9 @@ import BrowseWorkersView from '@/components/views/BrowseWorkersView';
 import BrowseJobsView from '@/components/views/BrowseJobsView';
 
 const Index = () => {
-  const { user, loading } = useAuth(); // useAuth hook
-  const { realJobs, fetchJobs: fetchJobsFromHook } = useJobs(); // useJobs hook, aliasing fetchJobs
-  const t = useTranslate(); // t function needs to be defined before useWorkerFilters if passed to it
+  const { user, loading: authLoading } = useAuth(); // Renamed loading to authLoading
+  const { realJobs, isLoadingJobs, error: jobsError, fetchJobs: fetchJobsFromHook } = useJobs(); // Get isLoadingJobs and jobsError
+  const t = useTranslate();
 
   // Mock data for workers (remains here for now, passed to hook)
   const mockWorkers = [
@@ -164,7 +161,6 @@ const Index = () => {
   // const [realJobs, setRealJobs] = useState<any[]>([]); // realJobs is now from useJobs
   const [jobPrefLocation, setJobPrefLocation] = useState<string>(""); // New state for job preference location
   // workerLocation state is now from useWorkerFilters
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const [workerPage, setWorkerPage] = useState(1);
   const workersPerPage = 3; // how many workers per page
   const { toast } = useToast();
@@ -242,14 +238,15 @@ const Index = () => {
     return all.slice(start, start + workersPerPage);
   })();
 
-  const totalFilteredWorkers = availableWorkers.length; // Use the length of the new availableWorkers list
+  const totalFilteredWorkers = availableWorkers.length;
   const totalWorkerPages = Math.max(Math.ceil(totalFilteredWorkers / workersPerPage), 1);
 
-  if (loading) {
+  // Combined loading state for initial page load (auth)
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <Loader2 className="animate-spin h-12 w-12 text-blue-600 mx-auto mb-4" />
           <p className="text-gray-600">Loading...</p>
         </div>
       </div>
@@ -257,9 +254,9 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50">
+    <div className="min-h-screen bg-background"> {/* Changed to use theme background */}
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-card shadow-sm border-b"> {/* Changed to use card background */}
         <div className="max-w-md mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-bold text-gray-900">{t('Servync')}</h1>
@@ -273,7 +270,7 @@ const Index = () => {
                   variant={userType === 'customer' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setUserType('customer')}
-                  className="flex items-center gap-1"
+                  className="flex items-center gap-1 truncate" // Added truncate
                 >
                   <Users className="w-4 h-4" />
                   {t('Client')}
@@ -282,7 +279,7 @@ const Index = () => {
                   variant={userType === 'worker' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setUserType('worker')}
-                  className="flex items-center gap-1"
+                  className="flex items-center gap-1 truncate" // Added truncate
                 >
                   <Briefcase className="w-4 h-4" />
                   {t('Travailleur')}
@@ -309,6 +306,7 @@ const Index = () => {
                 <Button
                   onClick={() => window.location.href = '/auth'}
                   size="sm"
+                  className="truncate" // Added truncate
                 >
                   {t('Login')}
                 </Button>
@@ -344,17 +342,27 @@ const Index = () => {
               workerPage={workerPage}
               setWorkerPage={setWorkerPage}
               t={t}
+              isLoading={authLoading} // Using authLoading as a proxy for worker loading
             />
           ) : ( // userType === 'worker'
-            <BrowseJobsView
-              selectedCategories={selectedCategories}
-              onCategoriesChange={setSelectedCategories}
-              jobPrefLocation={jobPrefLocation}
-              onJobPrefLocationChange={setJobPrefLocation}
-              filteredJobs={filteredJobs}
-              onJobSwipe={handleJobSwipe}
-              t={t}
-            />
+            // isLoadingJobs is handled by BrowseJobsView now, jobsError is handled here
+            jobsError ? (
+              <div className="text-center py-10 text-red-600">
+                <p>{t("Error loading jobs. Please try again.")}</p>
+              </div>
+            ) : (
+              <BrowseJobsView
+                selectedCategories={selectedCategories}
+                onCategoriesChange={setSelectedCategories}
+                jobPrefLocation={jobPrefLocation}
+                onJobPrefLocationChange={setJobPrefLocation}
+                filteredJobs={filteredJobs}
+                onJobSwipe={handleJobSwipe}
+                t={t}
+                isLoading={isLoadingJobs}
+              />
+            )
+            // The erroneous loading div that was here has been removed.
           )
         ) : currentView === 'my-jobs' ? (
           user ? (

@@ -36,20 +36,26 @@ const extraMockJobs: Job[] = [
 
 export const useJobs = () => {
   const [realJobs, setRealJobs] = useState<Job[]>([]);
+  const [isLoadingJobs, setIsLoadingJobs] = useState(true); // Added loading state
+  const [error, setError] = useState<any>(null); // Optional: manage error state
 
   const fetchJobs = async () => {
+    setIsLoadingJobs(true); // Set loading true before fetch
+    setError(null); // Reset error state
     try {
-      const { data, error } = await supabase
+      const { data, error: supabaseError } = await supabase // Renamed error to avoid conflict
         .from('jobs')
         .select('*')
         .order('date_posted', { ascending: false });
-      if (error) throw error;
-      // It's important to ensure that the data matches the Job type.
-      // If there's a mismatch, appropriate error handling or data transformation is needed.
-      setRealJobs(data as Job[] || []); // Add type assertion and fallback to empty array
-    } catch (error) {
-      console.error('Error fetching jobs:', error);
-      // Consider setting an error state here to inform the UI
+      if (supabaseError) throw supabaseError;
+
+      setRealJobs(data as Job[] || []);
+    } catch (err) { // Catch any error
+      console.error('Error fetching jobs:', err);
+      setError(err); // Set error state
+      setRealJobs([]); // Optionally clear jobs on error
+    } finally {
+      setIsLoadingJobs(false); // Set loading false after fetch (success or fail)
     }
   };
 
@@ -64,10 +70,10 @@ export const useJobs = () => {
   // they should be combined. The current requirement is to move `extraMockJobs`
   // into this hook, and return `realJobs` and `fetchJobs`.
   // If they are to be displayed together, the logic would be:
-  // const allJobs = [...realJobs, ...extraMockJobs];
+  // const allJobs = [...realJobs, ...extraMockJobs]; // Note: extraMockJobs are not currently fetched or combined
   // and then return `allJobs` instead of `realJobs`.
   // However, the prompt implies `extraMockJobs` might be for internal use or specific scenarios.
-  // Let's stick to returning `realJobs` for now.
+  // Let's stick to returning `realJobs` for now, along with loading and error states.
 
-  return { realJobs, fetchJobs };
+  return { realJobs, isLoadingJobs, error, fetchJobs }; // Return new states
 };

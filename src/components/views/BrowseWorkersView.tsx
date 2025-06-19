@@ -1,11 +1,12 @@
 import React from 'react';
 import WorkerSearch from '@/components/WorkerSearch';
+import WorkerSearchSkeleton from '@/components/WorkerSearchSkeleton'; // Import WorkerSearchSkeleton
 import WorkerCard from '@/components/WorkerCard';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button'; // For pagination, if not using custom components
-// Assuming Worker type is defined elsewhere and can be imported if needed for props
+import { Button } from '@/components/ui/button';
 // import type { Worker } from '@/types/worker';
-import type { TFunction } from 'i18next'; // Or your specific t function type
+import type { TFunction } from 'i18next';
+import ListItemSkeleton from '@/components/ListItemSkeleton';
 
 interface BrowseWorkersViewProps {
   onWorkerSearchChange: (searchTerm: string, selectedSkills: string[], location: string) => void;
@@ -16,6 +17,7 @@ interface BrowseWorkersViewProps {
   workerPage: number;
   setWorkerPage: (page: number) => void;
   t: TFunction;
+  isLoading: boolean; // Added isLoading prop
 }
 
 const BrowseWorkersView: React.FC<BrowseWorkersViewProps> = ({
@@ -27,22 +29,33 @@ const BrowseWorkersView: React.FC<BrowseWorkersViewProps> = ({
   workerPage,
   setWorkerPage,
   t,
+  isLoading,
 }) => {
   return (
     <div className="space-y-4">
-      <WorkerSearch
-        onSearchChange={onWorkerSearchChange}
-        location={workerLocation}
-      />
+      {isLoading ? (
+        <WorkerSearchSkeleton />
+      ) : (
+        <WorkerSearch
+          onSearchChange={onWorkerSearchChange}
+          location={workerLocation}
+        />
+      )}
 
-      <div className="text-center py-2">
-        <p className="text-gray-600">
-          {t('Swipe right to request a worker')}
-        </p>
-      </div>
+      {!isLoading && (
+        <div className="text-center py-2">
+          <p className="text-gray-600">
+            {t('Swipe right to request a worker')}
+          </p>
+        </div>
+      )}
 
       <div className="space-y-4">
-        {paginatedWorkers.length > 0 ? (
+        {isLoading ? (
+          Array.from({ length: 3 }).map((_, index) => (
+            <ListItemSkeleton key={`worker-skeleton-${index}`} />
+          ))
+        ) : paginatedWorkers.length > 0 ? (
           paginatedWorkers.map((worker) => (
             <WorkerCard
               key={worker.id}

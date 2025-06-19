@@ -1,10 +1,11 @@
 import React from 'react';
 import JobPreferences from '@/components/JobPreferences';
+import JobPreferencesSkeleton from '@/components/JobPreferencesSkeleton'; // Import JobPreferencesSkeleton
 import ServiceCard from '@/components/ServiceCard';
 import { Card } from '@/components/ui/card';
-// Assuming Job type is defined elsewhere and can be imported if needed for props
 // import type { Job } from '@/types/job';
-import type { TFunction } from 'i18next'; // Or your specific t function type
+import type { TFunction } from 'i18next';
+import ListItemSkeleton from '@/components/ListItemSkeleton';
 
 interface BrowseJobsViewProps {
   selectedCategories: string[];
@@ -14,6 +15,7 @@ interface BrowseJobsViewProps {
   filteredJobs: any[]; // Adjust type if Job type is available
   onJobSwipe: (direction: 'left' | 'right', jobId: number) => void;
   t: TFunction;
+  isLoading: boolean; // Added isLoading prop
 }
 
 const BrowseJobsView: React.FC<BrowseJobsViewProps> = ({
@@ -24,28 +26,39 @@ const BrowseJobsView: React.FC<BrowseJobsViewProps> = ({
   filteredJobs,
   onJobSwipe,
   t,
+  isLoading,
 }) => {
   return (
     <div className="space-y-4">
-      <JobPreferences
-        selectedCategories={selectedCategories}
-        onCategoriesChange={onCategoriesChange}
-        location={jobPrefLocation}
-        onLocationChange={onJobPrefLocationChange}
-      />
+      {isLoading ? (
+        <JobPreferencesSkeleton />
+      ) : (
+        <JobPreferences
+          selectedCategories={selectedCategories}
+          onCategoriesChange={onCategoriesChange}
+          location={jobPrefLocation}
+          onLocationChange={onJobPrefLocationChange}
+        />
+      )}
 
-      <div className="text-center py-2">
-        <p className="text-gray-600">
-          {t('Swipe right to accept a job')}
-        </p>
-      </div>
+      {!isLoading && (
+        <div className="text-center py-2">
+          <p className="text-gray-600">
+            {t('Swipe right to accept a job')}
+          </p>
+        </div>
+      )}
 
       <div className="space-y-4">
-        {filteredJobs.length > 0 ? (
+        {isLoading ? (
+          Array.from({ length: 3 }).map((_, index) => (
+            <ListItemSkeleton key={`job-skeleton-${index}`} />
+          ))
+        ) : filteredJobs.length > 0 ? (
           filteredJobs.map((job) => (
             <ServiceCard
               key={job.id}
-              job={{ // Ensure this matches the expected structure for ServiceCard's job prop
+              job={{
                 id: job.id,
                 title: job.title,
                 location: job.location || '',

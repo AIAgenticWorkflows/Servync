@@ -1,9 +1,14 @@
 
+import { useState, useEffect } from 'react'; // Added useEffect
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Clock, Star, Phone, MessageCircle, CheckCircle } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast'; // Import useToast
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { MapPin, Clock, Star, Phone, MessageCircle, Check, X as XIcon, CheckCircle as CheckCircleIcon, ArrowUpDown, Eye } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from "@/components/ui/skeleton"; // Import Skeleton
+import ListItemSkeleton from "@/components/ListItemSkeleton"; // Import ListItemSkeleton
 
 interface MatchBase {
   id: number;
@@ -34,8 +39,24 @@ interface MatchesDashboardProps {
   userType: 'customer' | 'worker';
 }
 
+type SortByType = 'status' | 'date';
+type SortOrderType = 'asc' | 'desc';
+
 const MatchesDashboard = ({ userType }: MatchesDashboardProps) => {
-  const { toast } = useToast(); // Initialize useToast
+  const { toast } = useToast();
+  const [sortBy, setSortBy] = useState<SortByType>('status');
+  const [sortOrder, setSortOrder] = useState<SortOrderType>('asc');
+  const [selectedMatchForModal, setSelectedMatchForModal] = useState<Match | null>(null);
+  const [isLoadingMatches, setIsLoadingMatches] = useState(true); // Added loading state
+
+  // Simulate loading matches data
+  useEffect(() => {
+    setIsLoadingMatches(true);
+    const timer = setTimeout(() => {
+      setIsLoadingMatches(false);
+    }, 750); // Simulate network delay
+    return () => clearTimeout(timer);
+  }, [userType]); // Reload if userType changes, for example
 
   const customerMatches: MatchCustomerView[] = [
     {
@@ -128,40 +149,100 @@ const MatchesDashboard = ({ userType }: MatchesDashboardProps) => {
     // Add other statuses like "Completed", "Cancelled" here with higher numbers
   };
 
-  const sortMatches = (matchesToSort: Match[]): Match[] => {
+  const sortMatches = (matchesToSort: Match[], currentSortBy: SortByType, currentSortOrder: SortOrderType): Match[] => {
     return [...matchesToSort].sort((a, b) => {
-      const statusAOrder = statusOrder[a.status] || 99; // Default for unknown/past statuses
-      const statusBOrder = statusOrder[b.status] || 99;
+      if (currentSortBy === 'status') {
+        const statusAOrder = statusOrder[a.status] || 99;
+        const statusBOrder = statusOrder[b.status] || 99;
 
-      if (statusAOrder !== statusBOrder) {
-        return statusAOrder - statusBOrder;
+        if (statusAOrder !== statusBOrder) {
+          return currentSortOrder === 'asc' ? statusAOrder - statusBOrder : statusBOrder - statusAOrder;
+        }
+        // Secondary sort by date if statuses are equal
+        const dateA = new Date(a.sortableDate).getTime();
+        const dateB = new Date(b.sortableDate).getTime();
+        return currentSortOrder === 'asc' ? dateA - dateB : dateB - dateA;
+
+      } else { // currentSortBy === 'date'
+        const dateA = new Date(a.sortableDate).getTime();
+        const dateB = new Date(b.sortableDate).getTime();
+
+        if (dateA !== dateB) {
+          return currentSortOrder === 'asc' ? dateA - dateB : dateB - dateA;
+        }
+        // Secondary sort by status if dates are equal
+        const statusAOrder = statusOrder[a.status] || 99;
+        const statusBOrder = statusOrder[b.status] || 99;
+        return currentSortOrder === 'asc' ? statusAOrder - statusBOrder : statusBOrder - statusAOrder;
       }
-      // If statuses are the same (and not "In Progress" which is primary sorted), sort by date
-      if (a.status !== "In Progress" && b.status !== "In Progress") {
-        return new Date(a.sortableDate).getTime() - new Date(b.sortableDate).getTime();
-      }
-      return 0; // Keep original order for "In Progress" if multiple, or if dates are same
     });
   };
 
   const rawMatches = userType === 'customer' ? customerMatches : workerMatches;
-  const matches = sortMatches(rawMatches);
+  const matches = sortMatches(rawMatches, sortBy, sortOrder);
+
+  // Define available statuses for the filter - could be dynamic in a real app
+  const availableStatuses = [...new Set(rawMatches.map(match => match.status))].sort((a,b) => (statusOrder[a] || 99) - (statusOrder[b] || 99));
+
 
   return (
     <div className="space-y-4">
-      <div className="text-center py-4">
+      <div className="text-center pt-4 pb-2"> {/* Adjusted padding */}
         <h2 className="text-xl font-semibold text-gray-900 mb-2">
           {userType === 'customer' ? 'Your Requested Workers' : 'Your Accepted Jobs'}
         </h2>
+        {/* Sorting Controls Skeleton / Actual */}
+        {isLoadingMatches ? (
+          <div className="flex justify-center items-center gap-4 my-3 text-sm">
+            <Skeleton className="h-5 w-20" /> {/* "Sort by:" label */}
+            <Skeleton className="h-9 w-[180px]" /> {/* SortBy Select */}
+            <Skeleton className="h-9 w-[180px]" /> {/* SortOrder Select */}
+          </div>
+        ) : (
+          <div className="flex justify-center items-center gap-4 my-3 text-sm">
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="w-4 h-4 text-gray-600" />
+              <span className="text-gray-700 font-medium">Sort by:</span>
+            </div>
+            <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortByType)}>
+              <SelectTrigger className="w-[180px] h-9">
+                <SelectValue placeholder="Sort by" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="status">Status</SelectItem>
+                <SelectItem value="date">Date</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as SortOrderType)}>
+              <SelectTrigger className="w-[180px] h-9">
+                <SelectValue placeholder="Order by" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="asc">
+                  {sortBy === 'date' ? 'Oldest First' : 'Ascending'}
+                </SelectItem>
+                <SelectItem value="desc">
+                  {sortBy === 'date' ? 'Newest First' : 'Descending'}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <p className="text-gray-600">
-          {matches.length} active {matches.length === 1 ? 'match' : 'matches'}
+          {isLoadingMatches ? <Skeleton className="h-4 w-24 inline-block" /> : `${matches.length} active ${matches.length === 1 ? 'match' : 'matches'}`}
         </p>
       </div>
 
-      {matches.length === 0 ? (
+      {isLoadingMatches ? (
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <ListItemSkeleton key={`match-skeleton-${index}`} />
+          ))}
+        </div>
+      ) : matches.length === 0 ? (
         <Card className="p-8 text-center">
           <div className="text-gray-400 mb-4">
-            <CheckCircle className="w-12 h-12 mx-auto" />
+            <CheckCircleIcon className="w-12 h-12 mx-auto" /> {/* Changed from CheckCircle to avoid name clash */}
           </div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">No matches yet</h3>
           <p className="text-gray-600">
@@ -175,7 +256,7 @@ const MatchesDashboard = ({ userType }: MatchesDashboardProps) => {
               <div className="flex items-start gap-3 mb-3">
                 <img 
                   src={userType === 'customer' ? (match as MatchCustomerView).workerAvatar : (match as MatchWorkerView).customerAvatar}
-                  alt={userType === 'customer' ? (match as MatchCustomerView).workerName : (match as MatchWorkerView).customerName}
+                  alt={`Avatar of ${userType === 'customer' ? (match as MatchCustomerView).workerName : (match as MatchWorkerView).customerName}`} // Improved alt text
                   className="w-12 h-12 rounded-full object-cover"
                 />
                 
@@ -189,12 +270,16 @@ const MatchesDashboard = ({ userType }: MatchesDashboardProps) => {
                     </Badge>
                   </div>
                   
-                  <button
-                    onClick={() => toast({ title: "Job Details", description: match.jobDescription })}
-                    className="text-gray-700 font-medium mb-2 text-left hover:underline cursor-pointer"
-                  >
-                    {match.jobTitle}
-                  </button>
+                  {/* Replaced toast with Dialog for Job Details */}
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="link"
+                      className="text-gray-700 font-medium mb-2 text-left hover:underline cursor-pointer p-0 h-auto"
+                      onClick={() => setSelectedMatchForModal(match)}
+                    >
+                      {match.jobTitle}
+                    </Button>
+                  </DialogTrigger>
                   
                   <div className="flex items-center gap-4 text-sm text-gray-600 mb-2">
                     <div className="flex items-center gap-1">
@@ -221,13 +306,43 @@ const MatchesDashboard = ({ userType }: MatchesDashboardProps) => {
                       )}
                     </div>
                     
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 flex-wrap"> {/* Added flex-wrap for responsiveness */}
+                      {/* Common Actions */}
                       <Button size="sm" variant="outline" className="flex items-center gap-1.5">
                         <MessageCircle className="w-4 h-4" /> Message
                       </Button>
                       <Button size="sm" variant="outline" className="flex items-center gap-1.5">
                         <Phone className="w-4 h-4" /> Call
                       </Button>
+
+                      {/* Conditional Actions based on status and userType */}
+                      {match.status === 'Pending' && userType === 'worker' && (
+                        <>
+                          <Button size="sm" variant="outline" className="flex items-center gap-1.5 text-green-600 border-green-300 hover:bg-green-50">
+                            <Check className="w-4 h-4" /> Accept
+                          </Button>
+                          <Button size="sm" variant="outline" className="flex items-center gap-1.5 text-red-600 border-red-300 hover:bg-red-50">
+                            <XIcon className="w-4 h-4" /> Reject
+                          </Button>
+                        </>
+                      )}
+                       {match.status === 'Pending' && userType === 'customer' && ( // Example for customer cancelling a pending request
+                        <>
+                          <Button size="sm" variant="outline" className="flex items-center gap-1.5 text-red-600 border-red-300 hover:bg-red-50">
+                            <XIcon className="w-4 h-4" /> Cancel Request
+                          </Button>
+                        </>
+                      )}
+                      {match.status === 'In Progress' && (
+                        <Button size="sm" variant="default" className="flex items-center gap-1.5 bg-green-500 hover:bg-green-600">
+                          <CheckCircleIcon className="w-4 h-4" /> Mark Complete
+                        </Button>
+                      )}
+                       {match.status === 'Accepted' && userType === 'worker' && ( // Example for worker starting a job
+                        <Button size="sm" variant="default" className="flex items-center gap-1.5 bg-blue-500 hover:bg-blue-600">
+                           Start Job
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -236,6 +351,65 @@ const MatchesDashboard = ({ userType }: MatchesDashboardProps) => {
           ))}
         </div>
       )}
+
+      {/* Job Details Modal */}
+      <Dialog open={!!selectedMatchForModal} onOpenChange={(isOpen) => { if (!isOpen) setSelectedMatchForModal(null); }}>
+        <DialogContent className="sm:max-w-[525px]">
+          {selectedMatchForModal && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{selectedMatchForModal.jobTitle}</DialogTitle>
+                <DialogDescription>
+                  <Badge className={`${getStatusColor(selectedMatchForModal.status)} mb-2`}>{selectedMatchForModal.status}</Badge>
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="text-sm">
+                  <p className="text-gray-500 mb-1">Description:</p>
+                  <p className="text-gray-800">{selectedMatchForModal.jobDescription}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                  <div>
+                    <p className="text-gray-500">Location:</p>
+                    <p className="text-gray-800 flex items-center gap-1"><MapPin className="w-3 h-3" /> {selectedMatchForModal.location}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-500">Scheduled:</p>
+                    <p className="text-gray-800 flex items-center gap-1"><Clock className="w-3 h-3" /> {selectedMatchForModal.scheduledTime}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-500">Price/Budget:</p>
+                    <p className="text-gray-800 font-semibold">{selectedMatchForModal.price}</p>
+                  </div>
+                  {userType === 'worker' && (selectedMatchForModal as MatchWorkerView).duration && (
+                    <div>
+                      <p className="text-gray-500">Est. Duration:</p>
+                      <p className="text-gray-800">{(selectedMatchForModal as MatchWorkerView).duration}</p>
+                    </div>
+                  )}
+                   {userType === 'customer' && (selectedMatchForModal as MatchCustomerView).workerName && (
+                    <div>
+                      <p className="text-gray-500">Worker:</p>
+                      <p className="text-gray-800">{(selectedMatchForModal as MatchCustomerView).workerName}</p>
+                    </div>
+                  )}
+                  {userType === 'worker' && (selectedMatchForModal as MatchWorkerView).customerName && (
+                     <div>
+                      <p className="text-gray-500">Customer:</p>
+                      <p className="text-gray-800">{(selectedMatchForModal as MatchWorkerView).customerName}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">Close</Button>
+                </DialogClose>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
