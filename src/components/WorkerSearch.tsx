@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react'; // Added useCallback
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -31,12 +31,12 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
   useEffect(() => {
     const handler = setTimeout(() => {
       propagateSearch(inputText, selectedSkills, searchLocation);
-    }, 300); // 300ms debounce delay
+    }, 300);
 
     return () => {
       clearTimeout(handler);
     };
-  }, [inputText, selectedSkills, searchLocation]); // Re-run if any of these change
+  }, [inputText, selectedSkills, searchLocation, propagateSearch]); // Added propagateSearch
 
   // When searching, if user enters a translated skill, map it back to the English key if possible.
   const findKeyByTranslation = (input: string) => {
@@ -50,10 +50,10 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
   };
 
   // Send all changes upward, always using canonical keys for skills
-  const propagateSearch = (nextTerm: string, nextSkills: string[], nextLocation: string) => {
-    // nextSkills should always be canonical keys (English)
+  // Wrapped in useCallback to stabilize its reference for useEffect
+  const propagateSearch = useCallback((nextTerm: string, nextSkills: string[], nextLocation: string) => {
     onSearchChange(nextTerm, nextSkills, nextLocation);
-  };
+  }, [onSearchChange]);
 
   // Handles immediate input change for the text field
   const handleInputChange = (value: string) => {

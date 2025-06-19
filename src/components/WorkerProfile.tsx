@@ -12,10 +12,48 @@ import WorkerProfileReviews from '@/components/WorkerProfileReviews';
 import WorkerProfileGallery from '@/components/WorkerProfileGallery';
 import WorkerProfileHeaderSkeleton from '@/components/WorkerProfileHeaderSkeleton'; // Import Header Skeleton
 import WorkerProfileAboutSkeleton from '@/components/WorkerProfileAboutSkeleton'; // Import About Skeleton
-import { Skeleton } from "@/components/ui/skeleton"; // For other tab skeletons if needed quickly
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Define types for Worker Profile data
+interface TranslatedText {
+  en: string;
+  fr: string;
+}
+
+interface Review {
+  id: number;
+  name: string;
+  rating: number;
+  date: TranslatedText;
+  comment: TranslatedText;
+}
+
+export interface WorkerProfileData { // Export to be used by child components if they are separate files
+  id: number;
+  name: string;
+  rating: number;
+  completedJobs: number;
+  skills: string[];
+  location: string;
+  distance?: string; // Optional as not always present in all mock/contexts
+  hourlyRate: string;
+  avatar: string;
+  lastJob?: string; // Optional
+  verified: boolean;
+  responseTime: string;
+  joinedDate: string;
+  phone: string;
+  email: string;
+  description: TranslatedText;
+  services: { en: string[]; fr: string[] }; // Assuming services are also translated texts arrays
+  certifications: string[];
+  workingHours: string;
+  gallery: string[];
+  reviews: Review[];
+}
 
 // Mock worker data - now includes both English and French
-const mockWorkers = {
+const mockWorkers: Record<string, WorkerProfileData> = { // Apply type to mockWorkers
   '1': {
     id: 1,
     name: "Raj Patel",

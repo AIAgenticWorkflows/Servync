@@ -36,11 +36,11 @@ const extraMockJobs: Job[] = [
 
 export const useJobs = () => {
   const [realJobs, setRealJobs] = useState<Job[]>([]);
-  const [isLoadingJobs, setIsLoadingJobs] = useState(true); // Added loading state
-  const [error, setError] = useState<any>(null); // Optional: manage error state
+  const [isLoadingJobs, setIsLoadingJobs] = useState(true);
+  const [error, setError] = useState<Error | null>(null); // Typed error state
 
   const fetchJobs = async () => {
-    setIsLoadingJobs(true); // Set loading true before fetch
+    setIsLoadingJobs(true);
     setError(null); // Reset error state
     try {
       const { data, error: supabaseError } = await supabase // Renamed error to avoid conflict
@@ -50,12 +50,16 @@ export const useJobs = () => {
       if (supabaseError) throw supabaseError;
 
       setRealJobs(data as Job[] || []);
-    } catch (err) { // Catch any error
+    } catch (err) {
       console.error('Error fetching jobs:', err);
-      setError(err); // Set error state
+      if (err instanceof Error) {
+        setError(err);
+      } else {
+        setError(new Error(String(err))); // Convert to Error if unknown type
+      }
       setRealJobs([]); // Optionally clear jobs on error
     } finally {
-      setIsLoadingJobs(false); // Set loading false after fetch (success or fail)
+      setIsLoadingJobs(false);
     }
   };
 

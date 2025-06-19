@@ -106,10 +106,11 @@ const PostJobModal = ({ onJobPosted }: PostJobModalProps) => {
       if (onJobPosted) {
         onJobPosted();
       }
-    } catch (error: any) {
+    } catch (error) { // Removed :any
+      const message = error instanceof Error ? error.message : "An unknown error occurred while posting the job.";
       toast({
         title: t("Error"),
-        description: error.message,
+        description: message,
         variant: "destructive",
       });
     } finally {

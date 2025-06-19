@@ -5,9 +5,10 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Users, Star, MapPin, CheckCircle, Clock, Phone, Mail, Heart } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTranslate } from '@/utils/translate';
+import type { WorkerProfileData } from './WorkerProfile'; // Import the type
 
 export interface WorkerProfileHeaderProps {
-  worker: any;
+  worker: WorkerProfileData; // Use the specific type
   onContact: () => void;
 }
 
