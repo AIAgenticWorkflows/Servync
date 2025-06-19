@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // Added useEffect
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,9 @@ import WorkerProfileHeader from '@/components/WorkerProfileHeader';
 import WorkerProfileAbout from '@/components/WorkerProfileAbout';
 import WorkerProfileReviews from '@/components/WorkerProfileReviews';
 import WorkerProfileGallery from '@/components/WorkerProfileGallery';
+import WorkerProfileHeaderSkeleton from '@/components/WorkerProfileHeaderSkeleton'; // Import Header Skeleton
+import WorkerProfileAboutSkeleton from '@/components/WorkerProfileAboutSkeleton'; // Import About Skeleton
+import { Skeleton } from "@/components/ui/skeleton"; // For other tab skeletons if needed quickly
 
 // Mock worker data - now includes both English and French
 const mockWorkers = {
@@ -167,12 +170,24 @@ const WorkerProfile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'about' | 'reviews' | 'gallery'>('about');
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true); // Added loading state
   const t = useTranslate();
   const { language } = useLanguage();
 
+  // Simulate loading profile data
+  useEffect(() => {
+    setIsLoadingProfile(true);
+    const timer = setTimeout(() => {
+      setIsLoadingProfile(false);
+    }, 750); // Simulate network delay
+    return () => clearTimeout(timer);
+  }, [workerId]);
+
+
   const worker = mockWorkers[workerId as keyof typeof mockWorkers];
 
-  if (!worker) {
+  // This check should ideally happen after loading state is false and worker is still not found
+  if (!isLoadingProfile && !worker) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 flex items-center justify-center">
         <Card className="p-8 text-center">
@@ -207,53 +222,70 @@ const WorkerProfile = () => {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6">
-        {/* Worker Profile Header */}
-        <Card className="mb-6">
-          <div className="p-6">
-            <WorkerProfileHeader worker={worker} onContact={handleContactWorker} />
-          </div>
-        </Card>
+        {isLoadingProfile ? (
+          <Card className="mb-6 p-6"> {/* Card wrapper for header skeleton */}
+            <WorkerProfileHeaderSkeleton />
+          </Card>
+        ) : worker ? (
+          <Card className="mb-6">
+            <div className="p-6">
+              <WorkerProfileHeader worker={worker} onContact={handleContactWorker} />
+            </div>
+          </Card>
+        ) : null}
 
-        {/* Tabs */}
-        <div className="mb-6">
-          <div className="flex border-b">
-            <button
-              onClick={() => setActiveTab('about')}
-              className={`px-4 py-2 font-medium border-b-2 transition-colors ${
-                activeTab === 'about'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {t('About')}
-            </button>
-            <button
-              onClick={() => setActiveTab('reviews')}
-              className={`px-4 py-2 font-medium border-b-2 transition-colors ${
-                activeTab === 'reviews'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {t('Reviews')} ({worker.reviews?.length || 0})
-            </button>
-            <button
-              onClick={() => setActiveTab('gallery')}
-              className={`px-4 py-2 font-medium border-b-2 transition-colors ${
-                activeTab === 'gallery'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {t('Gallery')}
-            </button>
-          </div>
-        </div>
+        {/* NEW STRUCTURE: Tabs and Content are now part of the main content block, not separate top-level conditionals after header */}
+        {!isLoadingProfile && worker && (
+          <>
+            {/* Tabs */}
+            <div className="mb-6">
+              <div className="flex border-b">
+                <button
+                  onClick={() => setActiveTab('about')}
+                  className={`px-4 py-2 font-medium border-b-2 transition-colors ${
+                    activeTab === 'about'
+                      ? 'border-blue-600 text-blue-600'
+                      : 'border-transparent text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {t('About')}
+                </button>
+                <button
+                  onClick={() => setActiveTab('reviews')}
+                  className={`px-4 py-2 font-medium border-b-2 transition-colors ${
+                    activeTab === 'reviews'
+                      ? 'border-blue-600 text-blue-600'
+                      : 'border-transparent text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {t('Reviews')} ({worker.reviews?.length || 0})
+                </button>
+                <button
+                  onClick={() => setActiveTab('gallery')}
+                  className={`px-4 py-2 font-medium border-b-2 transition-colors ${
+                    activeTab === 'gallery'
+                      ? 'border-blue-600 text-blue-600'
+                      : 'border-transparent text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {t('Gallery')}
+                </button>
+              </div>
+            </div>
 
-        {/* Tab Content */}
-        {activeTab === 'about' && <WorkerProfileAbout worker={worker} />}
-        {activeTab === 'reviews' && <WorkerProfileReviews worker={worker} />}
-        {activeTab === 'gallery' && <WorkerProfileGallery worker={worker} />}
+            {/* Actual Tab Content */}
+            {activeTab === 'about' && <WorkerProfileAbout worker={worker} />}
+            {activeTab === 'reviews' && <WorkerProfileReviews worker={worker} />}
+            {activeTab === 'gallery' && <WorkerProfileGallery worker={worker} />}
+          </>
+        )}
+
+        {/* Skeletons for Tab Content if main profile is loading (and header skeleton is already shown) */}
+        {isLoadingProfile && (
+          activeTab === 'about' ? <WorkerProfileAboutSkeleton /> :
+          activeTab === 'reviews' ? <Card className="p-6"><Skeleton className="h-40 w-full" /><div><ListItemSkeleton /><ListItemSkeleton /></div></Card> :
+          activeTab === 'gallery' ? <Card className="p-6"><div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">{Array.from({length:4}).map((_,i)=><Skeleton key={i} className="w-full h-48"/>)}</div></Card> : null
+        )}
       </div>
     </div>
   );

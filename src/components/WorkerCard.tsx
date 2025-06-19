@@ -113,22 +113,23 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
   // Map skill to color class, and allow translation
   const getSkillColor = (skill: string) => {
     const key = skill.replace(/[^a-zA-Z ]/g, ""); // crude normalization
+    // Added corresponding border colors to each skill
     const colorMap: Record<string, string> = {
-      Plumbing: "bg-blue-100 text-blue-800",
-      Electrical: "bg-yellow-100 text-yellow-800",
-      "Basic Electrical": "bg-yellow-100 text-yellow-800",
-      Cleaning: "bg-green-100 text-green-800",
-      "House Cleaning": "bg-green-100 text-green-800",
-      "Office Cleaning": "bg-green-100 text-green-800",
-      "Solar Installation": "bg-orange-100 text-orange-800",
-      Gardening: "bg-green-200 text-green-900",
-      Painting: "bg-purple-100 text-purple-800",
-      Carpentry: "bg-amber-100 text-amber-800",
-      "HVAC": "bg-gray-300 text-gray-900",
-      Handyman: "bg-indigo-100 text-indigo-800",
-      Moving: "bg-pink-100 text-pink-800"
+      Plumbing: "bg-blue-100 text-blue-800 border-blue-200",
+      Electrical: "bg-yellow-100 text-yellow-800 border-yellow-200",
+      "Basic Electrical": "bg-yellow-100 text-yellow-800 border-yellow-200",
+      Cleaning: "bg-green-100 text-green-800 border-green-200",
+      "House Cleaning": "bg-green-100 text-green-800 border-green-200",
+      "Office Cleaning": "bg-green-100 text-green-800 border-green-200",
+      "Solar Installation": "bg-orange-100 text-orange-800 border-orange-200",
+      Gardening: "bg-green-200 text-green-900 border-green-300", // Slightly darker border for darker bg
+      Painting: "bg-purple-100 text-purple-800 border-purple-200",
+      Carpentry: "bg-amber-100 text-amber-800 border-amber-200",
+      "HVAC": "bg-gray-300 text-gray-900 border-gray-400", // Slightly darker border for darker bg
+      Handyman: "bg-indigo-100 text-indigo-800 border-indigo-200",
+      Moving: "bg-pink-100 text-pink-800 border-pink-200"
     };
-    return colorMap[key] || "bg-gray-100 text-gray-800";
+    return colorMap[key] || "bg-gray-100 text-gray-800 border-gray-200"; // Default with border
   };
 
   return (
@@ -178,7 +179,7 @@ const WorkerCard = ({ worker, onSwipe }: any) => {
           <div className="relative flex-shrink-0">
             <img 
               src={worker.avatar} 
-              alt={worker.name}
+              alt={`Avatar of ${worker.name}`} // Improved alt text
               className="w-16 h-16 rounded-full object-cover"
               draggable={false}
             />

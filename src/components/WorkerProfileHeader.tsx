@@ -32,7 +32,7 @@ const WorkerProfileHeader = ({ worker, onContact }: WorkerProfileHeaderProps) =>
       <div className="flex flex-col items-center md:items-start">
         <div className="relative mb-4">
           <Avatar className="w-32 h-32">
-            <AvatarImage src={worker.avatar} alt={worker.name} />
+            <AvatarImage src={worker.avatar} alt={`Avatar of ${worker.name}`} /> {/* Improved alt text */}
             <AvatarFallback>{worker.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
           </Avatar>
           {worker.verified && (

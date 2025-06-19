@@ -1,11 +1,12 @@
 
-import { useState, useEffect } from 'react'; // Added useEffect
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Search, X } from 'lucide-react';
+import { Search, X, ChevronDown, ChevronUp } from 'lucide-react'; // Added Chevron icons
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible'; // Added Collapsible
 import LocationSearchInput from './LocationSearchInput';
 import { useTranslate } from '@/utils/translate';
 
@@ -23,6 +24,7 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
   const [inputText, setInputText] = useState(''); // Renamed from searchTerm for immediate input
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [searchLocation, setSearchLocation] = useState(location);
+  const [isSkillsOpen, setIsSkillsOpen] = useState(false); // State for Collapsible
   const t = useTranslate();
 
   // Debounce effect for search term, and also reacts to skill/location changes
@@ -102,22 +104,41 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label>{t("Or select skills:")}</Label>
-        <div className="flex flex-wrap gap-2">
-          {skillKeys.map((skillKey) => (
-            <Badge
-              key={skillKey}
-              variant={selectedSkills.includes(skillKey) ? 'default' : 'outline'}
-              className={`cursor-pointer hover:bg-blue-100
-                ${selectedSkills.includes(skillKey) ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}`}
-              onClick={() => toggleSkill(skillKey)}
-            >
-              {t(skillKey)}
-            </Badge>
-          ))}
+      <Collapsible open={isSkillsOpen} onOpenChange={setIsSkillsOpen} className="space-y-2">
+        <div className="flex items-center justify-between">
+          <Label>{t("Filter by Skills")}</Label>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" size="sm" className="w-9 p-0">
+              {isSkillsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              <span className="sr-only">{isSkillsOpen ? t("Hide skills") : t("Show skills")}</span>
+            </Button>
+          </CollapsibleTrigger>
         </div>
-      </div>
+        <CollapsibleContent className="space-y-2">
+          <div className="flex flex-wrap gap-2">
+            {skillKeys.map((skillKey) => (
+              <Badge
+                key={skillKey}
+                variant={selectedSkills.includes(skillKey) ? 'default' : 'outline'}
+                className={`cursor-pointer hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2
+                  ${selectedSkills.includes(skillKey) ? 'bg-blue-100 text-blue-800 border-blue-300' : 'bg-gray-100 text-gray-800 border-gray-300'}`}
+                onClick={() => toggleSkill(skillKey)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault(); // Prevent space from scrolling
+                    toggleSkill(skillKey);
+                  }
+                }}
+                tabIndex={0}
+                role="checkbox"
+                aria-checked={selectedSkills.includes(skillKey)}
+              >
+                {t(skillKey)}
+              </Badge>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <div>
         <Label>{t("Location")}</Label>
@@ -139,12 +160,19 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
       )}
 
       {hasActiveFilters && (
-        <div className="text-sm text-gray-600 mt-2">
-          {t("Showing workers matching:")} {inputText && `"${inputText}"`}
-          {inputText && (selectedSkills.length > 0 || searchLocation) && ` ${t("and")} `}
-          {selectedSkills.length > 0 && selectedSkills.map(s => t(s)).join(', ')}
-          {(selectedSkills.length > 0 && searchLocation) && ` ${t("and")} `}
-          {searchLocation && (<>{t("near")} <span className="font-medium">{searchLocation}</span></>)}
+        <div className="text-sm text-gray-600 mt-2 space-y-1">
+          <p className="font-medium">{t("Active Filters:")}</p>
+          <ul className="list-disc list-inside pl-2">
+            {inputText && (
+              <li>{t("Search Term:")} <span className="italic">"{inputText}"</span></li>
+            )}
+            {selectedSkills.length > 0 && (
+              <li>{t("Skills:")} {selectedSkills.map(s => t(s)).join(', ')}</li>
+            )}
+            {searchLocation && (
+              <li>{t("Location:")} <span className="italic">{searchLocation}</span></li>
+            )}
+          </ul>
         </div>
       )}
     </Card>

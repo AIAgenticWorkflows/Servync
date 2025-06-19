@@ -14,9 +14,18 @@ const REVIEWS_INITIAL_COUNT = 3;
 const WorkerProfileReviews = ({ worker }: WorkerProfileReviewsProps) => {
   const { language } = useLanguage();
   const [reviewsToShow, setReviewsToShow] = useState(REVIEWS_INITIAL_COUNT);
+  const [showAll, setShowAll] = useState(false); // New state to track if all reviews are shown
 
-  const handleShowMore = () => {
-    setReviewsToShow(worker.reviews?.length || 0);
+  const totalReviews = worker.reviews?.length || 0;
+
+  const toggleShowReviews = () => {
+    if (showAll) {
+      setReviewsToShow(REVIEWS_INITIAL_COUNT);
+      setShowAll(false);
+    } else {
+      setReviewsToShow(totalReviews);
+      setShowAll(true);
+    }
   };
 
   const displayedReviews = worker.reviews?.slice(0, reviewsToShow) || [];
@@ -48,10 +57,12 @@ const WorkerProfileReviews = ({ worker }: WorkerProfileReviewsProps) => {
           </CardContent>
         </Card>
       ))}
-      {worker.reviews && worker.reviews.length > reviewsToShow && (
+      {totalReviews > REVIEWS_INITIAL_COUNT && ( // Only show button if there are more reviews than initial count
         <div className="text-center mt-6">
-          <Button onClick={handleShowMore} variant="outline">
-            Show More Reviews ({worker.reviews.length - reviewsToShow} more)
+          <Button onClick={toggleShowReviews} variant="outline">
+            {showAll
+              ? `Show Fewer Reviews`
+              : `Show More Reviews (${totalReviews - REVIEWS_INITIAL_COUNT} more)`}
           </Button>
         </div>
       )}
