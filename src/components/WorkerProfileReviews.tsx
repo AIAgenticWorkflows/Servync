@@ -4,9 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button"; // Import Button
 import { Star } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import type { WorkerProfileData, Review as ReviewType } from './WorkerProfile'; // Import types
 
 export interface WorkerProfileReviewsProps {
-  worker: any;
+  worker: WorkerProfileData; // Use the specific type
 }
 
 const REVIEWS_INITIAL_COUNT = 3;
@@ -32,7 +33,7 @@ const WorkerProfileReviews = ({ worker }: WorkerProfileReviewsProps) => {
 
   return (
     <div className="space-y-4">
-      {displayedReviews.map((review: any) => (
+      {displayedReviews.map((review: ReviewType) => ( // Use ReviewType here
         <Card key={review.id}>
           <CardContent className="p-6">
             <div className="flex items-start justify-between mb-3">

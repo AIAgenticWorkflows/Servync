@@ -29,7 +29,7 @@ interface ServiceCardProps {
 const ServiceCard = ({
   job,
   onSwipe,
-}: any) => {
+}: ServiceCardProps) => { // Apply the interface to props
   const t = useTranslate();
 
   const [isAnimating, setIsAnimating] = useState(false);

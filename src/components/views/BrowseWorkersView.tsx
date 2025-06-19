@@ -1,17 +1,17 @@
 import React from 'react';
 import WorkerSearch from '@/components/WorkerSearch';
-import WorkerSearchSkeleton from '@/components/WorkerSearchSkeleton'; // Import WorkerSearchSkeleton
-import WorkerCard from '@/components/WorkerCard';
+import WorkerSearchSkeleton from '@/components/WorkerSearchSkeleton';
+import WorkerCard, { type Worker } from '@/components/WorkerCard'; // Import Worker type
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-// import type { Worker } from '@/types/worker';
+// import type { Worker } from '@/types/worker'; // This can be removed if WorkerCard.Worker is used
 import type { TFunction } from 'i18next';
 import ListItemSkeleton from '@/components/ListItemSkeleton';
 
 interface BrowseWorkersViewProps {
   onWorkerSearchChange: (searchTerm: string, selectedSkills: string[], location: string) => void;
-  workerLocation: string; // from useWorkerFilters
-  paginatedWorkers: any[]; // Adjust type if Worker type is available
+  workerLocation: string;
+  paginatedWorkers: Worker[]; // Use Worker[] type
   onWorkerSwipe: (direction: 'left' | 'right', workerId: number) => void;
   totalWorkerPages: number;
   workerPage: number;

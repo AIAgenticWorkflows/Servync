@@ -15,9 +15,16 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import AuthForm from "@/components/auth/AuthForm";
 import SocialLoginButtons from "@/components/auth/SocialLoginButtons";
 
+interface UserProfile { // Define a basic profile type
+  avatar_url?: string;
+  // Add other expected profile fields if known, e.g., full_name, user_type
+  full_name?: string;
+  user_type?: 'customer' | 'worker';
+}
+
 const Auth = () => {
   const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null); // Use UserProfile type
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,10 +62,10 @@ const Auth = () => {
     });
 
     return () => subscription.unsubscribe();
-  }, [t]);
+  }, [t, toast]); // Added toast to dependencies
 
   const handleAvatarUpdate = (url: string) => {
-    setProfile((prev: any) => ({ ...prev, avatar_url: url }));
+    setProfile((prev) => ({ ...prev, avatar_url: url })); // prev will be UserProfile | null
   };
 
   const handleSocialLogin = async (provider: 'google' | 'facebook') => {

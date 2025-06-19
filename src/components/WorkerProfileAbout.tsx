@@ -3,9 +3,10 @@ import { Award, Calendar, CheckCircle, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTranslate } from "@/utils/translate";
+import type { WorkerProfileData } from './WorkerProfile'; // Import the type
 
 export interface WorkerProfileAboutProps {
-  worker: any;
+  worker: WorkerProfileData; // Use the specific type
 }
 
 const WorkerProfileAbout = ({ worker }: WorkerProfileAboutProps) => {

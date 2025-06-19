@@ -292,7 +292,7 @@ export function useTranslate() {
   const dict = translations[language];
 
   function t(englishKey: string, values?: Record<string, string | number>) {
-    let raw = dict?.[englishKey] ?? englishKey;
+    const raw = dict?.[englishKey] ?? englishKey; // Changed let to const
     if (values) {
       return format(raw, values);
     }

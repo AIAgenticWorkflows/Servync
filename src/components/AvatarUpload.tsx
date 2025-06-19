@@ -66,10 +66,11 @@ const AvatarUpload = ({ userId, currentAvatar, onAvatarUpdate, size = 'md' }: Av
         title: "Success",
         description: "Avatar updated successfully!",
       });
-    } catch (error: any) {
+    } catch (error) { // Removed :any
+      const message = error instanceof Error ? error.message : "An unknown error occurred during upload.";
       toast({
         title: "Upload failed",
-        description: error.message,
+        description: message,
         variant: "destructive",
       });
     } finally {

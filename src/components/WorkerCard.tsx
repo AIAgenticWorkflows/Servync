@@ -7,7 +7,8 @@ import { MapPin, Star, CheckCircle, Clock, X, Heart, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslate } from '@/utils/translate';
 
-interface Worker {
+// Exporting Worker type to be used in BrowseWorkersView
+export interface Worker {
   id: number;
   name: string;
   rating: number;
@@ -27,7 +28,7 @@ interface WorkerCardProps {
   onSwipe?: (direction: 'left' | 'right', workerId: number) => void;
 }
 
-const WorkerCard = ({ worker, onSwipe }: any) => {
+const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => { // Apply the interface to props
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);

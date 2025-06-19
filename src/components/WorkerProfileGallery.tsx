@@ -1,11 +1,12 @@
 
 import { useState } from 'react';
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogTrigger, DialogClose } from "@/components/ui/dialog"; // Use standard Dialog
-import { X, ChevronLeft, ChevronRight } from 'lucide-react'; // Added navigation icons
+import { Dialog, DialogContent, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { WorkerProfileData } from './WorkerProfile'; // Import the type
 
 export interface WorkerProfileGalleryProps {
-  worker: any;
+  worker: WorkerProfileData; // Use the specific type
 }
 
 const WorkerProfileGallery = ({ worker }: WorkerProfileGalleryProps) => {

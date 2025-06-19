@@ -1,9 +1,9 @@
 import React from 'react';
 import JobPreferences from '@/components/JobPreferences';
-import JobPreferencesSkeleton from '@/components/JobPreferencesSkeleton'; // Import JobPreferencesSkeleton
+import JobPreferencesSkeleton from '@/components/JobPreferencesSkeleton';
 import ServiceCard from '@/components/ServiceCard';
 import { Card } from '@/components/ui/card';
-// import type { Job } from '@/types/job';
+import type { Job } from '@/types/job'; // Import Job type
 import type { TFunction } from 'i18next';
 import ListItemSkeleton from '@/components/ListItemSkeleton';
 
@@ -12,10 +12,10 @@ interface BrowseJobsViewProps {
   onCategoriesChange: (categories: string[]) => void;
   jobPrefLocation: string;
   onJobPrefLocationChange: (location: string) => void;
-  filteredJobs: any[]; // Adjust type if Job type is available
+  filteredJobs: Job[]; // Use Job[] type
   onJobSwipe: (direction: 'left' | 'right', jobId: number) => void;
   t: TFunction;
-  isLoading: boolean; // Added isLoading prop
+  isLoading: boolean;
 }
 
 const BrowseJobsView: React.FC<BrowseJobsViewProps> = ({
