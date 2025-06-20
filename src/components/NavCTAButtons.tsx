@@ -40,8 +40,8 @@ const NavCTAButtons = ({
           onClick={() => setCurrentView("browse")}
         >
           {userType === "customer"
-            ? t("Trouver des intervenants")
-            : t("Trouver des missions")}
+            ? t("Find Workers")
+            : t("Find Jobs")}
         </Button>
         {userType === "customer" && (
           <Button
@@ -49,7 +49,7 @@ const NavCTAButtons = ({
             className="flex-1 min-w-0 px-2 sm:px-4 py-2 truncate"
             onClick={onMyJobsClick}
           >
-            {t("Mes missions")}
+            {t("My Jobs")}
           </Button>
         )}
         <Button
@@ -58,7 +58,7 @@ const NavCTAButtons = ({
           onClick={onMatchesClick}
         >
           <Heart className="w-4 h-4" />
-          {t("Correspondances")}
+          {t("Matches")}
         </Button>
       </div>
       {/* CTA for post job */}
@@ -70,7 +70,7 @@ const NavCTAButtons = ({
             className="w-full flex items-center justify-center gap-2 font-semibold"
           >
             <Plus className="w-4 h-4" />
-            {t("Publier une mission")}
+            {t("Post a Job")}
           </Button>
         </div>
       )}
