@@ -56,12 +56,6 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
     return input; // fallback: could be free text
   };
 
-  // Send all changes upward, always using canonical keys for skills
-  // Wrapped in useCallback to stabilize its reference for useEffect
-  const propagateSearch = useCallback((nextTerm: string, nextSkills: string[], nextLocation: string) => {
-    onSearchChange(nextTerm, nextSkills, nextLocation);
-  }, [onSearchChange]);
-
   // Handles immediate input change for the text field
   const handleInputChange = (value: string) => {
     setInputText(value);
