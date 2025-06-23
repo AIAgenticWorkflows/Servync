@@ -1,38 +1,11 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../integrations/supabase/client'; // Corrected import path
-import type { Job } from '../types/job'; // Assuming Job type is defined in src/types/job.ts
+import { supabase } from '../integrations/supabase/client';
+import type { Database } from '../integrations/supabase/types';
 
-// Define extraMockJobs array here if it's only used within this hook
-const extraMockJobs: Job[] = [
-  {
-    id: 'mock-1',
-    company: 'Tech Solutions Inc.',
-    title: 'Frontend Developer',
-    date_posted: new Date().toISOString(),
-    salary_min: 60000,
-    salary_max: 90000,
-    job_type: 'Full-time',
-    location: 'Remote',
-    description: 'Join our innovative team to build cutting-edge web applications.',
-    user_id: 'mock-user-1',
-    company_logo_url: 'https://via.placeholder.com/150',
-    apply_url: 'https://example.com/apply/frontend-developer',
-  },
-  {
-    id: 'mock-2',
-    company: 'Data Systems LLC',
-    title: 'Backend Engineer',
-    date_posted: new Date(new Date().setDate(new Date().getDate() - 2)).toISOString(),
-    salary_min: 75000,
-    salary_max: 110000,
-    job_type: 'Full-time',
-    location: 'New York, NY',
-    description: 'We are looking for a skilled backend engineer to develop and maintain our server-side applications.',
-    user_id: 'mock-user-2',
-    company_logo_url: 'https://via.placeholder.com/150',
-    apply_url: 'https://example.com/apply/backend-engineer',
-  },
-];
+type Job = Database['public']['Tables']['jobs']['Row'];
+
+// extraMockJobs has been removed as it's not compatible with the Job type and not currently used.
+// If needed in the future, it should be updated to match the Job type structure.
 
 export const useJobs = () => {
   const [realJobs, setRealJobs] = useState<Job[]>([]);
