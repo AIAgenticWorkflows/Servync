@@ -27,6 +27,13 @@ const WorkerSearch = ({ onSearchChange, location = "" }: WorkerSearchProps) => {
   const [isSkillsOpen, setIsSkillsOpen] = useState(false); // State for Collapsible
   const t = useTranslate();
 
+  // Send all changes upward, always using canonical keys for skills
+  // Wrapped in useCallback to stabilize its reference for useEffect
+  // MOVED UP: Defined before useEffect that uses it.
+  const propagateSearch = useCallback((nextTerm: string, nextSkills: string[], nextLocation: string) => {
+    onSearchChange(nextTerm, nextSkills, nextLocation);
+  }, [onSearchChange]);
+
   // Debounce effect for search term, and also reacts to skill/location changes
   useEffect(() => {
     const handler = setTimeout(() => {
