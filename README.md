@@ -1,3 +1,24 @@
+# Servync
+
+## Database setup (Supabase)
+
+1. Create a project at https://supabase.com/dashboard (free plan is fine).
+2. SQL Editor → New query → paste all of `supabase/setup.sql` → **Run**.
+3. Authentication → URL Configuration: set **Site URL** to `https://servync.aplica.biz` and add
+   `https://servync.aplica.biz/**` and `http://localhost:8080/**` to **Redirect URLs**.
+4. Project Settings → API: copy the **Project URL** and the **anon public** key into
+   - `.env.local` for local work (see `.env.example`), and
+   - Vercel → Project Settings → Environment Variables as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then redeploy.
+5. Make yourself admin (lets you verify workers):
+   `insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';`
+   To verify a worker, set `verification_status` to `verified` in Table Editor → `worker_profiles`.
+
+Schema changes go in a new file in `supabase/migrations/`; then run `sh supabase/build-setup.sh` to refresh `setup.sql`.
+
+Note: free Supabase projects pause after 7 days without traffic and can only be restored for 90 days.
+
+---
+
 # Welcome to your Lovable project
 
 ## Project info
