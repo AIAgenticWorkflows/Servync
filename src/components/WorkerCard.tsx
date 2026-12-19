@@ -4,28 +4,14 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Star, CheckCircle, Clock, X, Heart, Eye } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 import { useTranslate } from '@/utils/translate';
 
-// Exporting Worker type to be used in BrowseWorkersView
-export interface Worker {
-  id: number;
-  name: string;
-  rating: number;
-  completedJobs: number;
-  skills: string[];
-  location: string;
-  distance: string;
-  hourlyRate: string;
-  avatar: string;
-  lastJob: string;
-  verified: boolean;
-  responseTime: string;
-}
+import type { Worker } from '@/types/worker';
+export type { Worker };
 
 interface WorkerCardProps {
   worker: Worker;
-  onSwipe?: (direction: 'left' | 'right', workerId: number) => void;
+  onSwipe?: (direction: 'left' | 'right', workerId: string) => void;
 }
 
 const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => { // Apply the interface to props
@@ -35,19 +21,12 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => { // Apply the inte
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const startX = useRef(0);
-  const { toast } = useToast();
   const t = useTranslate();
 
   const handleSwipe = (direction: 'left' | 'right') => {
     setIsAnimating(true);
     
     setTimeout(() => {
-      if (direction === 'right') {
-        toast({
-          title: "Request Sent! 💼",
-          description: `You've sent a request to ${worker.name}`,
-        });
-      }
       onSwipe?.(direction, worker.id);
       setIsAnimating(false);
     }, 300);
@@ -106,8 +85,6 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => { // Apply the inte
   const handleViewProfile = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('View Profile clicked for worker:', worker.id);
-    console.log('Navigating to:', `/worker/${worker.id}`);
     navigate(`/worker/${worker.id}`);
   };
 
@@ -178,32 +155,51 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => { // Apply the inte
         {/* Section 1: Header/Primary Info */}
         <div className="flex items-start gap-3 mb-3">
           <div className="relative flex-shrink-0">
-            <img 
-              src={worker.avatar} 
-              alt={`Avatar of ${worker.name}`} // Improved alt text
-              className="w-16 h-16 rounded-full object-cover"
-              draggable={false}
-            />
+            {worker.avatar ? (
+              <img
+                src={worker.avatar}
+                alt={`Avatar of ${worker.name}`}
+                className="w-16 h-16 rounded-full object-cover"
+                draggable={false}
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-semibold" aria-hidden>
+                {worker.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+              </div>
+            )}
             {worker.verified && (
               <CheckCircle className="absolute -bottom-1 -right-1 w-5 h-5 text-green-500 bg-white rounded-full" />
             )}
           </div>
           
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-gray-900 mb-0.5">{worker.name}</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-0.5 flex items-center gap-2 flex-wrap">
+              {worker.name}
+              {worker.verified && (
+                <Badge className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100 text-[11px] px-1.5 py-0">
+                  {t('Verified')}
+                </Badge>
+              )}
+            </h3>
             <div className="flex items-center gap-2 text-sm text-gray-600 mb-0.5">
               <div className="flex items-center gap-1">
                 <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                <span className="font-medium">{worker.rating}</span>
+                <span className="font-medium">
+                  {worker.reviewCount > 0 ? `${worker.rating.toFixed(1)} (${worker.reviewCount})` : t('New')}
+                </span>
               </div>
               <span>•</span>
               <span>{worker.completedJobs} {t("jobs completed")}</span>
             </div>
             <div className="flex items-center gap-1.5 text-sm text-gray-600">
               <MapPin className="w-4 h-4 flex-shrink-0" />
-              <span>{worker.location}</span>
-              <span className="text-gray-400">•</span>
-              <span className="font-medium text-green-600">{worker.distance}</span>
+              <span>{t(worker.location)}</span>
+              {worker.distance && (
+                <>
+                  <span className="text-gray-400">•</span>
+                  <span className="font-medium text-green-600">{worker.distance}</span>
+                </>
+              )}
             </div>
           </div>
 
@@ -247,12 +243,21 @@ const WorkerCard = ({ worker, onSwipe }: WorkerCardProps) => { // Apply the inte
         {/* Section 4: Expandable Content */}
         <div className="mb-3">
           {isExpanded && (
-            <div className="p-3 bg-gray-50 rounded-lg mb-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Clock className="w-4 h-4" />
-                {worker.responseTime}
-              </div>
-              {/* Add more details here if needed in the future */}
+            <div className="p-3 bg-gray-50 rounded-lg mb-2 space-y-1 text-sm text-gray-600">
+              {worker.headline && <p>{worker.headline}</p>}
+              {worker.serviceAreas.length > 0 && (
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                  <span>{t('Works in')}: {worker.serviceAreas.join(', ')}</span>
+                </div>
+              )}
+              {worker.responseTime && (
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  {worker.responseTime}
+                </div>
+              )}
+              {!worker.verified && <p className="text-amber-700">{t('Not yet verified by Servync')}</p>}
             </div>
           )}
           <Button

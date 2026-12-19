@@ -4,7 +4,7 @@ import JobPreferencesSkeleton from '@/components/JobPreferencesSkeleton';
 import ServiceCard from '@/components/ServiceCard';
 import { Card } from '@/components/ui/card';
 import type { Job } from '@/types/job'; // Import Job type
-import type { TFunction } from 'i18next';
+import type { TFunction } from '@/utils/translate';
 import ListItemSkeleton from '@/components/ListItemSkeleton';
 
 interface BrowseJobsViewProps {
@@ -13,7 +13,7 @@ interface BrowseJobsViewProps {
   jobPrefLocation: string;
   onJobPrefLocationChange: (location: string) => void;
   filteredJobs: Job[]; // Use Job[] type
-  onJobSwipe: (direction: 'left' | 'right', jobId: number) => void;
+  onJobSwipe: (direction: 'left' | 'right', jobId: number | string) => void;
   t: TFunction;
   isLoading: boolean;
 }

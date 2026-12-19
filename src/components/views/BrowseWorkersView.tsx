@@ -5,19 +5,23 @@ import WorkerCard, { type Worker } from '@/components/WorkerCard'; // Import Wor
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 // import type { Worker } from '@/types/worker'; // This can be removed if WorkerCard.Worker is used
-import type { TFunction } from 'i18next';
+import type { TFunction } from '@/utils/translate';
 import ListItemSkeleton from '@/components/ListItemSkeleton';
 
 interface BrowseWorkersViewProps {
   onWorkerSearchChange: (searchTerm: string, selectedSkills: string[], location: string) => void;
   workerLocation: string;
   paginatedWorkers: Worker[]; // Use Worker[] type
-  onWorkerSwipe: (direction: 'left' | 'right', workerId: number) => void;
+  onWorkerSwipe: (direction: 'left' | 'right', workerId: string) => void;
   totalWorkerPages: number;
   workerPage: number;
   setWorkerPage: (page: number) => void;
   t: TFunction;
-  isLoading: boolean; // Added isLoading prop
+  isLoading: boolean;
+  hasError?: boolean;
+  /** Number of published workers before filtering. 0 means nobody has joined yet. */
+  totalWorkers?: number;
+  onBecomeWorker?: () => void;
 }
 
 const BrowseWorkersView: React.FC<BrowseWorkersViewProps> = ({
@@ -30,6 +34,9 @@ const BrowseWorkersView: React.FC<BrowseWorkersViewProps> = ({
   setWorkerPage,
   t,
   isLoading,
+  hasError = false,
+  totalWorkers = 0,
+  onBecomeWorker,
 }) => {
   return (
     <div className="space-y-4">
@@ -55,6 +62,18 @@ const BrowseWorkersView: React.FC<BrowseWorkersViewProps> = ({
           Array.from({ length: 3 }).map((_, index) => (
             <ListItemSkeleton key={`worker-skeleton-${index}`} />
           ))
+        ) : hasError ? (
+          <Card className="p-8 text-center">
+            <p className="text-red-600">{t('Could not load workers. Please refresh the page.')}</p>
+          </Card>
+        ) : totalWorkers === 0 ? (
+          <Card className="p-8 text-center space-y-3">
+            <p className="text-gray-800 font-medium">{t('We are signing up our first verified workers.')}</p>
+            <p className="text-sm text-gray-600">{t('Are you a plumber, electrician, mason, cleaner or other tradesperson in Mauritius? Create your free profile.')}</p>
+            {onBecomeWorker && (
+              <Button onClick={onBecomeWorker}>{t('Join as a worker')}</Button>
+            )}
+          </Card>
         ) : paginatedWorkers.length > 0 ? (
           paginatedWorkers.map((worker) => (
             <WorkerCard

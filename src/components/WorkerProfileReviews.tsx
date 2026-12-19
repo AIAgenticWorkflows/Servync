@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button"; // Import Button
 import { Star } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useTranslate } from "@/utils/translate";
 import type { WorkerProfileData, Review as ReviewType } from './WorkerProfile'; // Import types
 
 export interface WorkerProfileReviewsProps {
@@ -14,6 +15,7 @@ const REVIEWS_INITIAL_COUNT = 3;
 
 const WorkerProfileReviews = ({ worker }: WorkerProfileReviewsProps) => {
   const { language } = useLanguage();
+  const t = useTranslate();
   const [reviewsToShow, setReviewsToShow] = useState(REVIEWS_INITIAL_COUNT);
   const [showAll, setShowAll] = useState(false); // New state to track if all reviews are shown
 
@@ -52,9 +54,11 @@ const WorkerProfileReviews = ({ worker }: WorkerProfileReviewsProps) => {
                   ))}
                 </div>
               </div>
-              <span className="text-sm text-gray-600">{review.date[language]}</span>
+              <span className="text-sm text-gray-600">
+                {new Date(review.date).toLocaleDateString(language === 'fr' ? 'fr-MU' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+              </span>
             </div>
-            <p className="text-gray-700">{review.comment[language]}</p>
+            {review.comment && <p className="text-gray-700">{review.comment}</p>}
           </CardContent>
         </Card>
       ))}
@@ -62,13 +66,13 @@ const WorkerProfileReviews = ({ worker }: WorkerProfileReviewsProps) => {
         <div className="text-center mt-6">
           <Button onClick={toggleShowReviews} variant="outline">
             {showAll
-              ? `Show Fewer Reviews`
-              : `Show More Reviews (${totalReviews - REVIEWS_INITIAL_COUNT} more)`}
+              ? t('Show fewer reviews')
+              : t('Show more reviews ({count} more)', { count: totalReviews - REVIEWS_INITIAL_COUNT })}
           </Button>
         </div>
       )}
       {displayedReviews.length === 0 && (
-        <p className="text-gray-600 text-center py-4">No reviews yet.</p>
+        <p className="text-gray-600 text-center py-4">{t('No reviews yet. Reviews can only be left by customers after a completed job.')}</p>
       )}
     </div>
   );
