@@ -1,6 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Award, Calendar, CheckCircle, Clock } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Briefcase, Calendar, CheckCircle, MapPin } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTranslate } from "@/utils/translate";
 import type { WorkerProfileData } from './WorkerProfile'; // Import the type
@@ -22,7 +21,7 @@ const WorkerProfileAbout = ({ worker }: WorkerProfileAboutProps) => {
             {t('About')} {worker.name}
           </h2>
           <p className="text-gray-700 leading-relaxed">
-            {worker.description?.[language] ? t(worker.description[language]) : t('No description available.')}
+            {worker.description || t('No description available.')}
           </p>
         </CardContent>
       </Card>
@@ -32,7 +31,7 @@ const WorkerProfileAbout = ({ worker }: WorkerProfileAboutProps) => {
           <CardContent className="p-6">
             <h3 className="text-xl font-semibold mb-4">{t('Services Offered')}</h3>
             <ul className="space-y-2">
-              {worker.services[language].map((service: string, idx: number) => (
+              {worker.skills.map((service: string, idx: number) => (
                 <li key={idx} className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
                   {t(service)}
@@ -45,27 +44,29 @@ const WorkerProfileAbout = ({ worker }: WorkerProfileAboutProps) => {
         <Card> {/* Pro info card */}
           <CardContent className="p-6">
             <h3 className="text-xl font-semibold mb-4">{t('Professional Info')}</h3>
-            <div className="space-y-3">
+            <div className="space-y-3 text-sm text-gray-600">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-gray-600" />
-                <span className="text-sm text-gray-600">{t.tJoinedDate(worker.joinedDate)}</span>
+                <Calendar className="w-4 h-4" />
+                <span>
+                  {t('Joined')}{' '}
+                  {new Date(worker.joinedAt).toLocaleDateString(language === 'fr' ? 'fr-MU' : 'en-GB', { month: 'long', year: 'numeric' })}
+                </span>
               </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-gray-600" />
-                <span className="text-sm text-gray-600">{t.tSchedule(worker.workingHours)}</span>
-              </div>
-              <div className="mt-4">
-                <h4 className="font-medium mb-2 flex items-center gap-2">
-                  <Award className="w-4 h-4 text-yellow-600" />
-                  {t('Certifications')}
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {worker.certifications.map((cert: string, idx: number) => (
-                    <Badge key={idx} variant="outline">
-                      {t(cert)}
-                    </Badge>
-                  ))}
+              {worker.yearsExperience != null && (
+                <div className="flex items-center gap-2">
+                  <Briefcase className="w-4 h-4" />
+                  <span>{t('{years} years of experience', { years: worker.yearsExperience })}</span>
                 </div>
+              )}
+              {worker.serviceAreas.length > 0 && (
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 mt-0.5" />
+                  <span>{t('Works in')}: {worker.serviceAreas.join(', ')}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4" />
+                <span>{worker.completedJobs} {t('jobs completed')}</span>
               </div>
             </div>
           </CardContent>

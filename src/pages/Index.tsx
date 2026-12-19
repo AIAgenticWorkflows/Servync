@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 // Import custom hooks
 import { useAuth } from '@/hooks/useAuth';
 import { useJobs } from '@/hooks/useJobs';
+import { useWorkers } from '@/hooks/useWorkers';
+import RequestWorkerDialog, { type RequestTarget } from '@/components/RequestWorkerDialog';
+import { useNavigate } from 'react-router-dom';
 import { useWorkerFilters } from '@/hooks/useWorkerFilters';
 import { useSwipe } from '@/hooks/useSwipe';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +22,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslate } from '@/utils/translate';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { User as UserIcon } from 'lucide-react'; // alias the icon import
+import WorkerProfileStatus from '@/components/WorkerProfileStatus';
 import NavCTAButtons from "@/components/NavCTAButtons"; // NEW
 
 // Import View Components
@@ -30,110 +34,9 @@ const Index = () => {
   const { realJobs, isLoadingJobs, error: jobsError, fetchJobs: fetchJobsFromHook } = useJobs(); // Get isLoadingJobs and jobsError
   const t = useTranslate();
 
-  // Mock data for workers (remains here for now, passed to hook)
-  const mockWorkers = [
-    {
-      id: 1,
-      name: "Raj Patel",
-      rating: 4.8,
-      completedJobs: 127,
-      skills: ["Plumbing", "Basic Electrical"],
-      location: "Quatre Bornes",
-      distance: "0.8 km",
-      hourlyRate: "Rs 400/hr",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face",
-      lastJob: "Fixed bathroom shower - 2 days ago",
-      verified: true,
-      responseTime: "Usually responds within 30 min"
-    },
-    {
-      id: 2,
-      name: "Sarah Chen",
-      rating: 4.9,
-      completedJobs: 89,
-      skills: ["House Cleaning", "Office Cleaning"],
-      location: "Curepipe",
-      distance: "1.2 km",
-      hourlyRate: "Rs 350",
-      avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=200&h=200&fit=crop&crop=face",
-      lastJob: "Deep cleaned 3-bedroom house - 1 day ago",
-      verified: true,
-      responseTime: "Usually responds within 15 min"
-    },
-    {
-      id: 3,
-      name: "Ahmed Hassan",
-      rating: 4.7,
-      completedJobs: 156,
-      skills: ["Electrical", "Solar Installation"],
-      location: "Phoenix",
-      distance: "2.1 km",
-      hourlyRate: "Rs 500/hr",
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
-      lastJob: "Installed ceiling fans - 3 hours ago",
-      verified: true,
-      responseTime: "Usually responds within 1 hour"
-    },
-    // Additional mock workers to test pagination and navigation:
-    {
-      id: 4,
-      name: "Emily Thomas",
-      rating: 4.6,
-      completedJobs: 47,
-      skills: ["Gardening", "Landscaping"],
-      location: "Vacoas",
-      distance: "3.2 km",
-      hourlyRate: "Rs 300/hr",
-      avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face",
-      lastJob: "Garden maintenance - 6 days ago",
-      verified: false,
-      responseTime: "Usually responds within 4 hours"
-    },
-    {
-      id: 5,
-      name: "Jean-David Pascal",
-      rating: 4.3,
-      completedJobs: 19,
-      skills: ["Handyman", "Painting"],
-      location: "Rose Hill",
-      distance: "4.3 km",
-      hourlyRate: "Rs 250/hr",
-      avatar: "https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=200&h=200&fit=crop&crop=face",
-      lastJob: "Apartment paint job - 4 days ago",
-      verified: true,
-      responseTime: "Usually responds within 6 hours"
-    },
-    {
-      id: 6,
-      name: "Fatima Dar",
-      rating: 4.9,
-      completedJobs: 80,
-      skills: ["Cooking", "Cleaning"],
-      location: "Port Louis",
-      distance: "6.9 km",
-      hourlyRate: "Rs 400/hr",
-      avatar: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=200&h=200&fit=crop&crop=face",
-      lastJob: "Catered birthday event - 1 week ago",
-      verified: false,
-      responseTime: "Usually responds within 45 min"
-    },
-    // --- NEW MOVING WORKER BELOW ---
-    {
-      id: 7,
-      name: "Samuel Mover",
-      rating: 4.5,
-      completedJobs: 62,
-      skills: ["Moving", "Handyman"],
-      location: "Ebene",
-      distance: "2.4 km",
-      hourlyRate: "Rs 350/hr",
-      avatar: "https://images.unsplash.com/photo-1454023492550-5696f8ff10e1?w=200&h=200&fit=crop&crop=face",
-      lastJob: "Helped move an office - 3 days ago",
-      verified: true,
-      responseTime: "Usually responds within 1 hour"
-    }
-    // Add more as needed...
-  ];
+  const { data: workers = [], isLoading: isLoadingWorkers, error: workersError } = useWorkers();
+  const [requestTarget, setRequestTarget] = useState<RequestTarget | null>(null);
+  const navigate = useNavigate();
 
   const {
     workerSearchTerm,
@@ -144,7 +47,7 @@ const Index = () => {
     // setWorkerLocation, // Same as above
     handleWorkerSearch,
     filteredWorkers: filteredWorkersFromHook
-  } = useWorkerFilters(mockWorkers, t);
+  } = useWorkerFilters(workers, t);
 
   const {
     swipedJobs,
@@ -173,6 +76,26 @@ const Index = () => {
   // workerSearchTerm, workerSelectedSkills, workerLocation states are now from useWorkerFilters hook.
   // handleWorkerSearch function is now from useWorkerFilters hook.
   // filterWorkers, extractSkillKeyFromSentence, skillKeys, professionToSkill, cityToCountry are moved to useWorkerFilters hook.
+
+  // Swipe left = skip. Swipe right = send a job request (sign-in needed).
+  const onWorkerSwipe = (direction: 'left' | 'right', workerId: string) => {
+    if (direction === 'left') {
+      handleWorkerSwipe('left', workerId);
+      return;
+    }
+    if (!user) {
+      toast({ title: t('Login Required'), description: t('Please log in to send a request.') });
+      navigate('/auth');
+      return;
+    }
+    const w = workers.find(x => x.id === workerId);
+    if (!w) return;
+    if (w.id === user.id) {
+      toast({ title: t("That's you!"), description: t('You cannot send a request to yourself.') });
+      return;
+    }
+    setRequestTarget({ id: w.id, name: w.name, skills: w.skills, location: w.location });
+  };
 
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
@@ -329,6 +252,15 @@ const Index = () => {
         />
       </div>
 
+      {user && (
+        <RequestWorkerDialog
+          worker={requestTarget}
+          customerId={user.id}
+          onClose={() => setRequestTarget(null)}
+          onSent={(id) => handleWorkerSwipe('right', id)}
+        />
+      )}
+
       {/* Content */}
       <div className="max-w-md mx-auto px-4 pb-8">
         {currentView === 'browse' ? (
@@ -337,12 +269,15 @@ const Index = () => {
               onWorkerSearchChange={handleWorkerSearch}
               workerLocation={workerLocation}
               paginatedWorkers={paginatedWorkers}
-              onWorkerSwipe={handleWorkerSwipe}
+              onWorkerSwipe={onWorkerSwipe}
               totalWorkerPages={totalWorkerPages}
               workerPage={workerPage}
               setWorkerPage={setWorkerPage}
               t={t}
-              isLoading={authLoading} // Using authLoading as a proxy for worker loading
+              isLoading={isLoadingWorkers}
+              hasError={!!workersError}
+              totalWorkers={workers.length}
+              onBecomeWorker={() => setUserType('worker')}
             />
           ) : ( // userType === 'worker'
             // isLoadingJobs is handled by BrowseJobsView now, jobsError is handled here
@@ -351,6 +286,8 @@ const Index = () => {
                 <p>{t("Error loading jobs. Please try again.")}</p>
               </div>
             ) : (
+              <div className="space-y-4">
+              <WorkerProfileStatus userId={user?.id ?? null} />
               <BrowseJobsView
                 selectedCategories={selectedCategories}
                 onCategoriesChange={setSelectedCategories}
@@ -361,6 +298,7 @@ const Index = () => {
                 t={t}
                 isLoading={isLoadingJobs}
               />
+              </div>
             )
             // The erroneous loading div that was here has been removed.
           )
@@ -369,7 +307,7 @@ const Index = () => {
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">{t('My Jobs')}</h3>
               {realJobs // realJobs from useJobs hook
-                .filter(job => job.user_id === user.id) // Changed to job.user_id
+                .filter(job => job.customer_id === user.id)
                 .map((job) => (
                   <Card key={job.id} className="p-4">
                     <div className="flex justify-between items-start mb-2">

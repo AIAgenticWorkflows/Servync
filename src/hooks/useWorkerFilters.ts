@@ -1,12 +1,9 @@
 import { useState, useCallback } from 'react';
-import type { Worker } from '../types/worker'; // Assuming Worker type is defined
-import type { TFunction } from 'i18next'; // Or whatever type your t function is
+import { SKILL_KEYS, type Worker } from '@/types/worker';
+import type { TFunction } from '@/utils/translate';
 
 // These constants are moved here as they are specific to worker filtering.
-const skillKeys = [
-  "Plumbing", "Electrical", "Cleaning", "Handyman", "Gardening",
-  "Painting", "Moving", "Carpentry", "Solar Installation", "HVAC", "Cooking" // Added Cooking
-];
+const skillKeys: readonly string[] = SKILL_KEYS;
 
 const professionToSkill: Record<string, string> = {
   // --- ENGLISH ---
@@ -165,7 +162,8 @@ export const useWorkerFilters = (initialWorkers: Worker[], t: TFunction) => {
       if (workerLocation) {
         const workerLocStr = (worker.location || "").toLowerCase();
         const searchLocStr = workerLocation.toLowerCase().trim();
-        locationMatch = workerLocStr.includes(searchLocStr) || searchLocStr.includes(workerLocStr);
+        const areas = [worker.location, ...(worker.serviceAreas || [])].filter(Boolean).map(a => a.toLowerCase());
+        locationMatch = areas.some(a => a.includes(searchLocStr) || searchLocStr.includes(a));
         const mappedCountry = cityToCountry[workerLocStr] || '';
         if (!locationMatch && mappedCountry && mappedCountry === searchLocStr) {
           locationMatch = true;

@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'; // Added Badge for consistency
 
 interface ServiceCardProps {
   job: {
-    id: number;
+    id: number | string;
     title: string;
     location: string;
     price: string;
@@ -23,7 +23,7 @@ interface ServiceCardProps {
     tags?: string[];
     skills?: string[];
   };
-  onSwipe?: (direction: 'left' | 'right', jobId: number) => void;
+  onSwipe?: (direction: 'left' | 'right', jobId: number | string) => void;
 }
 
 const ServiceCard = ({

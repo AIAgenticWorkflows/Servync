@@ -9,6 +9,21 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      admins: {
+        Row: {
+          user_id: string
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          created_at?: string
+        }
+        Update: {
+          user_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       jobs: {
         Row: {
           category: string
@@ -99,6 +114,87 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          id: string
+          match_id: string
+          worker_id: string
+          customer_id: string
+          rating: number
+          comment: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          match_id: string
+          worker_id: string
+          customer_id: string
+          rating: number
+          comment?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          match_id?: string
+          worker_id?: string
+          customer_id?: string
+          rating?: number
+          comment?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      worker_profiles: {
+        Row: {
+          id: string
+          headline: string | null
+          bio: string | null
+          skills: string[]
+          service_areas: string[]
+          hourly_rate: number | null
+          rate_unit: string
+          years_experience: number | null
+          gallery_urls: string[]
+          is_published: boolean
+          verification_status: string
+          verified_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          headline?: string | null
+          bio?: string | null
+          skills?: string[]
+          service_areas?: string[]
+          hourly_rate?: number | null
+          rate_unit?: string
+          years_experience?: number | null
+          gallery_urls?: string[]
+          is_published?: boolean
+          verification_status?: string
+          verified_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          headline?: string | null
+          bio?: string | null
+          skills?: string[]
+          service_areas?: string[]
+          hourly_rate?: number | null
+          rate_unit?: string
+          years_experience?: number | null
+          gallery_urls?: string[]
+          is_published?: boolean
+          verification_status?: string
+          verified_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -134,10 +230,66 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      my_matches: {
+        Row: {
+          id: string
+          customer_id: string
+          worker_id: string
+          job_title: string
+          job_description: string | null
+          location: string | null
+          price: string | null
+          status: string
+          created_at: string | null
+          updated_at: string | null
+          my_role: string
+          other_name: string
+          other_avatar_url: string | null
+          other_phone: string | null
+          has_review: boolean
+        }
+        Relationships: []
+      }
+      public_reviews: {
+        Row: {
+          id: string
+          worker_id: string
+          rating: number
+          comment: string | null
+          created_at: string
+          reviewer_name: string
+        }
+        Relationships: []
+      }
+      public_workers: {
+        Row: {
+          id: string
+          full_name: string
+          avatar_url: string | null
+          location: string | null
+          headline: string | null
+          bio: string | null
+          skills: string[]
+          service_areas: string[]
+          hourly_rate: number | null
+          rate_unit: string
+          years_experience: number | null
+          gallery_urls: string[]
+          is_verified: boolean
+          joined_at: string
+          avg_rating: number
+          review_count: number
+          completed_jobs: number
+          last_completed_at: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
